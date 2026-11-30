@@ -1,0 +1,156 @@
+/* Shared across Created, Inbox and File View. Scoped to avoid changing app-wide dialogs. */
+.attach-receipt-dialog .MuiDialog-container { padding: 14px; }
+.attach-receipt-paper.MuiPaper-root {
+  width: min(1080px, 98vw); max-width: none; height: min(790px, 93dvh);
+  margin: 0; overflow: hidden; border-radius: 16px;
+  border: 1px solid #d4e4f5; background: #f7faff;
+  box-shadow: 0 28px 85px #102d4e3d;
+  display: flex; flex-direction: column;
+}
+.attach-receipt-titlebar {
+  display: flex; align-items: center; gap: 12px; flex: 0 0 auto;
+  padding: 16px 20px; color: #fff;
+  background: linear-gradient(115deg,#064c9b,#087bd2 66%,#2597e4);
+}
+.attach-receipt-title-icon { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: #ffffff2b; }
+.attach-receipt-title-copy { flex: 1; min-width: 0; }
+.attach-receipt-title-copy h2 { font-size: 17px; font-weight: 750; line-height: 1.2; margin: 0 0 3px; }
+.attach-receipt-title-copy p { margin: 0; color: #e3f2ff; font-size: 11px; }
+.attach-receipt-titlebar .MuiIconButton-root { color: #fff; border: 1px solid #ffffff66; border-radius: 9px; }
+.attach-receipt-status { display: flex; align-items: center; flex: 0 0 auto; gap: 8px; padding: 10px 18px; border-bottom: 1px solid #dce8f5; background: #fff; }
+.attach-receipt-status .MuiChip-root { height: 24px; font-size: 11px; font-weight: 700; }
+.attach-receipt-target { margin-left: auto; font-size: 11px; color: #59738f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 48%; }
+.attach-receipt-two-panels { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; flex: 1 1 auto; min-height: 0; padding: 13px 17px; }
+.attach-receipt-section { min-height: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; padding: 13px; background: #fff; border: 1px solid #d8e5f4; border-radius: 12px; box-shadow: 0 2px 10px #1d5d8f0a; }
+.attach-receipt-section-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 42px; margin-bottom: 10px; }
+.attach-receipt-section-top strong { display: block; color: #103e73; font-size: 13px; }
+.attach-receipt-section-top small { display: block; color: #7890a8; font-size: 10px; margin-top: 3px; }
+.attach-receipt-year { display: flex; align-items: center; gap: 5px; color: #2462a2; }
+.attach-receipt-year .MuiInputBase-root { min-width: 100px; height: 34px; font-size: 12px; }
+.attach-receipt-section > .MuiTextField-root { margin-bottom: 10px; }
+.attach-receipt-section > .MuiTextField-root .MuiInputBase-root { font-size: 12px; height: 37px; }
+.attach-receipt-table-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.attach-receipt-table .data-table-controller-toolbar { display: none; }
+.attach-receipt-table .data-table-controller-scroll { max-height: min(310px,40dvh); overflow: auto; }
+.attach-receipt-table .data-table-controller-scroll table { font-size: 11px; }
+.attach-receipt-table .data-table-controller-scroll thead th { background: #0e70bf; color: #fff; position: sticky; top: 0; z-index: 1; }
+.attach-receipt-table .data-table-controller-scroll thead th button { color: #fff; }
+.attach-receipt-table .data-table-controller-scroll td { padding: 7px 6px; }
+.attach-receipt-table .data-table-controller-footer { font-size: 10px; flex-wrap: wrap; gap: 4px; }
+.attach-receipt-link { color: #0871d4; font-weight: 700; text-align: left; border: 0; background: none; cursor: pointer; }
+.attach-receipt-preview-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+.attach-receipt-preview-actions .MuiButton-root { font-size: 10px; min-height: 30px; text-transform: none; padding: 3px 7px; }
+.attach-receipt-preview-body { flex: 1 1 auto; min-height: 0; border: 1px dashed #c8dbef; border-radius: 9px; background: #f9fcff; overflow-y: auto; }
+.attach-receipt-empty { display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 28px 18px; min-height: 185px; height: 100%; color: #8297b1; }
+.attach-receipt-empty > .MuiSvgIcon-root { width: 44px; height: 44px; color: #91b9df; margin-bottom: 9px; }
+.attach-receipt-empty p { margin: 0 0 4px; font-size: 13px; color: #526f8d; font-weight: 700; }
+.attach-receipt-empty span { font-size: 11px; max-width: 270px; }
+.attach-receipt-selected-preview { display: flex; flex-direction: column; height: 100%; }
+.attach-receipt-selected-heading { display: flex; align-items: center; gap: 9px; padding: 12px; border-bottom: 1px solid #dce8f5; }
+.attach-receipt-selected-heading strong,.attach-receipt-selected-heading span { display: block; font-size: 11px; }
+.attach-receipt-selected-heading span { color: #7188a0; margin-top: 3px; }
+.attach-receipt-selected-preview iframe { width: 100%; flex: 1; min-height: 230px; border: 0; }
+.attach-receipt-upload-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px; background: #edf6ff; border-bottom: 1px solid #d8e5f4; }
+.attach-receipt-upload-bar .MuiButton-root { font-size: 11px; text-transform: none; }
+.attach-receipt-upload-bar small { color: #6784a2; font-size: 10px; }
+.attach-receipt-upload-row { display: flex; gap: 7px; align-items: center; border-bottom: 1px solid #e2edf7; padding: 9px 10px; color: #3571ad; }
+.attach-receipt-upload-row > button:not(.MuiIconButton-root) { flex: 1; text-align: left; color: #1664ad; font-size: 11px; font-weight: 650; border: 0; background: none; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-receipt-upload-row small { font-size: 10px; color: #748da8; white-space: nowrap; }
+.attach-receipt-upload-preview { margin: 8px; border: 1px solid #dce8f5; border-radius: 8px; overflow: hidden; height: 230px; }
+.attach-receipt-upload-preview iframe,.attach-receipt-upload-preview img { width: 100%; height: 100%; object-fit: contain; border: 0; }
+/* Footer: full-width remarks on row one, all three actions on row two. */
+.attach-receipt-form-footer {
+  flex: 0 0 auto;
+  padding: 13px 18px 14px;
+  background: #fff;
+  border-top: 1px solid #d8e5f4;
+}
+.attach-receipt-form-footer > .MuiAlert-root {
+  margin: 0 0 9px;
+  font-size: 11px;
+}
+.attach-receipt-footer-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 9px;
+}
+/* Keep FormController's native form, validation, reset and submit handlers.
+   Display only its layout box as contents so the fields and actions can
+   occupy separate rows in the parent grid. */
+.attach-receipt-remarks-form { display: contents; }
+.attach-receipt-remarks-form .form-controller-fields {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  width: 100%;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+.attach-receipt-remarks-form .MuiFormControl-root { width: 100%; }
+.attach-receipt-remarks-form .MuiInputBase-root { font-size: 12px; }
+.attach-receipt-remarks-form .MuiInputBase-inputMultiline { line-height: 1.4; }
+.attach-receipt-remarks-form .MuiFormHelperText-root:not(.Mui-error) { display: none; }
+.attach-receipt-remarks-form .form-controller-actions {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+.attach-receipt-remarks-form .form-controller-actions .MuiButton-root,
+.attach-receipt-close-button.MuiButton-root {
+  min-height: 36px;
+  min-width: 88px;
+  padding: 6px 13px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
+  text-transform: none;
+  white-space: nowrap;
+}
+.attach-receipt-remarks-form .form-controller-actions .MuiButton-root:last-child {
+  background: #126fe5;
+  color: #fff;
+}
+.attach-receipt-remarks-form .form-controller-actions .MuiButton-root:last-child:hover {
+  background: #0959c3;
+}
+.attach-receipt-footer-bottom { display: contents; }
+.attach-receipt-footer-summary {
+  grid-column: 1;
+  grid-row: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 11px;
+  color: #64809e;
+}
+.attach-receipt-footer-summary .MuiSvgIcon-root { font-size: 16px; color: #1ba865; }
+.attach-receipt-close-button.MuiButton-root { grid-column: 3; grid-row: 2; }
+@media (max-width: 800px) {
+  .attach-receipt-paper.MuiPaper-root { height: 95dvh; }
+  .attach-receipt-two-panels { grid-template-columns: 1fr; overflow-y: auto; gap: 9px; }
+  .attach-receipt-section { min-height: 245px; }
+  .attach-receipt-preview-body { min-height: 180px; }
+}
+@media (max-width: 560px) {
+  .attach-receipt-form-footer { padding: 10px; }
+  .attach-receipt-footer-layout { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .attach-receipt-footer-summary { grid-column: 1 / -1; grid-row: 2; }
+  .attach-receipt-remarks-form .form-controller-actions { grid-column: 1; grid-row: 3; justify-content: flex-start; }
+  .attach-receipt-close-button.MuiButton-root { grid-column: 2; grid-row: 3; }
+  .attach-receipt-remarks-form .form-controller-actions .MuiButton-root,
+  .attach-receipt-close-button.MuiButton-root { min-width: 0; padding-inline: 9px; font-size: 11px; }
+}
+[data-theme="dark"] .attach-receipt-paper.MuiPaper-root,.dark .attach-receipt-paper.MuiPaper-root { background: #162337; border-color: #38536c; }
+[data-theme="dark"] .attach-receipt-section,[data-theme="dark"] .attach-receipt-status,[data-theme="dark"] .attach-receipt-form-footer,
+.dark .attach-receipt-section,.dark .attach-receipt-status,.dark .attach-receipt-form-footer { background: #1e2c40; border-color: #38536c; }
+[data-theme="dark"] .attach-receipt-preview-body,.dark .attach-receipt-preview-body { background: #172438; border-color: #38536c; }
+[data-theme="dark"] .attach-receipt-section-top strong,.dark .attach-receipt-section-top strong { color: #cbe3ff; }
+[data-theme="dark"] .attach-receipt-upload-bar,.dark .attach-receipt-upload-bar { background: #243952; border-color: #38536c; }
