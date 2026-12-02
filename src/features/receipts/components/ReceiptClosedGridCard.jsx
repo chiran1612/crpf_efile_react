@@ -19,10 +19,10 @@ const ReceiptClosedGridCard = ({ receipt, selected, onSelect, onView, }) => {
       label: "SUBJECT",
       value: receipt.subject,
     },
-    {
-      label: "PRIORITY",
-      value: receipt.priority,
-    },
+    // {
+    //   label: "PRIORITY",
+    //   value: receipt.priority,
+    // },
     {
       label: "CLOSED BY",
       value: receipt.closedBy,
@@ -30,10 +30,6 @@ const ReceiptClosedGridCard = ({ receipt, selected, onSelect, onView, }) => {
     {
       label: "CLOSED ON",
       value: receipt.closedOn,
-    },
-    {
-      label: "CLOSED REASON",
-      value: receipt.closedReason,
     },
     {
       label: "REMARKS",

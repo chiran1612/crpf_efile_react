@@ -1,31 +1,46 @@
-import { useState } from "react";
-import { matchPath, NavLink, useLocation } from "react-router-dom";
+import { useAppTranslation } from "../../hooks/useAppTranslation";
+import { createElement, useState } from "react";
+import { ERRORS, HINTS } from "../../constants/messages";
+import { NavLink, useLocation } from "react-router-dom";
 import { Box, Collapse, List, ListItemButton, ListItemIcon, ListItemText, Typography } from "@mui/material";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import { API_BASE_URL } from "../../api/httpClient";
+import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
+import CreateNewFolderOutlinedIcon from "@mui/icons-material/CreateNewFolderOutlined";
+import FolderCopyOutlinedIcon from "@mui/icons-material/FolderCopyOutlined";
+import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
+import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
+import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined";
+import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
+import NoteAddOutlinedIcon from "@mui/icons-material/NoteAddOutlined";
+import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import bgNavbar from "../../assets/images/bg-navbar.png";
 
-const iconAssets = `${(API_BASE_URL ?? "").replace(/\/+$/, "")}/assets`;
-const iconClassPattern = /^(?:bi bi-[a-z0-9-]+|(?:fa|fa-solid) fa-[a-z0-9-]+)$/;
+const sidebarIcons = new Map(Object.entries({
+  AddOutlined: AddOutlinedIcon,
+  CreateNewFolderOutlined: CreateNewFolderOutlinedIcon,
+  DescriptionOutlined: DescriptionOutlinedIcon,
+  FolderCopyOutlined: FolderCopyOutlinedIcon,
+  FolderOutlined: FolderOutlinedIcon,
+  HomeRounded: HomeRoundedIcon,
+  InboxOutlined: InboxOutlinedIcon,
+  Inventory2Outlined: Inventory2OutlinedIcon,
+  NoteAddOutlined: NoteAddOutlinedIcon,
+  PushPinOutlined: PushPinOutlinedIcon,
+  ReceiptLongOutlined: ReceiptLongOutlinedIcon,
+  SendOutlined: SendOutlinedIcon,
+}));
 
-const supportedScreenKeys = new Set([
-  "home",
-  "receipt_CreateNew",
-  "receipt_inbox",
-  "receipt_sent",
-  "receipt_created",
-  "receipt_closed",
-  "files_part",
-  "files_volume",
-  "files_CreateNew",
-  "files_inbox",
-  "files_created",
-  "files_sent",
-  "files_closed",
-  "files_park",
-]);
+function renderSidebarIcon({ icon }, fontSize) {
+  // A database value can retain its JSP CSS classes alongside the MUI component name.
+  const iconName = icon?.trim().split(/\s+/).find((name) => sidebarIcons.has(name));
+  return createElement(sidebarIcons.get(iconName) ?? DescriptionOutlinedIcon, { fontSize });
+}
+
+import { getItemRoute, getNavigationRoute } from "./navigationRoutes";
 
 const menuStyle = {
   minHeight: 44,
@@ -61,35 +76,25 @@ const subMenuStyle = {
   },
 };
 
-function isActiveLink(screenKey, pathname) {
-  return Boolean(matchPath(`/${screenKey}`, pathname));
+function containsActiveLink(item, activeRoute) {
+  return activeRoute?.id === item.id
+    || item.children?.some((child) => containsActiveLink(child, activeRoute));
 }
 
-function containsActiveLink(item, pathname) {
-  return supportedScreenKeys.has(item.screenKey)
-    ? isActiveLink(item.screenKey, pathname)
-    : Boolean(item.children?.some((child) => containsActiveLink(child, pathname)));
-}
-
-function SidebarItem({ item, open, pathname, depth = 0 }) {
+function SidebarItem({ item, open, pathname, navigationRoutes, activeRoute, depth = 0 }) {
   const [expandedOverride, setExpandedOverride] = useState(null);
-  const hasRoute = supportedScreenKeys.has(item.screenKey);
+  const route = getItemRoute(navigationRoutes, item);
   const isGroup = Array.isArray(item.children);
   // Direct page loads open the active link's ancestors. A click overrides that for this page.
   const expanded = expandedOverride?.pathname === pathname
     ? expandedOverride.value
-    : isGroup && containsActiveLink(item, pathname);
+    : isGroup && containsActiveLink(item, activeRoute);
   const visible = open && expanded;
-  const iconClass = typeof item.icon === "string" ? item.icon.trim() : "";
 
   const itemContent = (
     <>
       <ListItemIcon sx={{ minWidth: depth ? 34 : open ? 40 : 32, color: depth ? "inherit" : "#fff" }}>
-        {iconClassPattern.test(iconClass) ? (
-          <Box component="i" className={iconClass} aria-hidden="true" sx={{ fontSize: depth ? 20 : 24 }} />
-        ) : (
-          <DescriptionOutlinedIcon fontSize={depth ? "small" : "medium"} />
-        )}
+        {renderSidebarIcon(item, depth ? "small" : "medium")}
       </ListItemIcon>
       {open && <ListItemText primary={item.label} />}
       {open && isGroup && (visible ? <ExpandLessIcon /> : <ExpandMoreIcon />)}
@@ -113,7 +118,7 @@ function SidebarItem({ item, open, pathname, depth = 0 }) {
         <Collapse in={visible} timeout="auto" unmountOnExit>
           <List disablePadding>
             {item.children.map((child) => (
-              <SidebarItem key={child.id} item={child} open={open} pathname={pathname} depth={depth + 1} />
+              <SidebarItem key={child.id} item={child} open={open} pathname={pathname} navigationRoutes={navigationRoutes} activeRoute={activeRoute} depth={depth + 1} />
             ))}
           </List>
         </Collapse>
@@ -124,9 +129,9 @@ function SidebarItem({ item, open, pathname, depth = 0 }) {
   return (
     <li>
       <ListItemButton
-        {...(hasRoute ? {
+        {...(route ? {
           component: NavLink,
-          to: `/${item.screenKey}`,
+          to: route.path,
           end: true,
         } : { disabled: true })}
         aria-label={item.label}
@@ -138,21 +143,24 @@ function SidebarItem({ item, open, pathname, depth = 0 }) {
   );
 }
 
-export default function Sidebar({ navigation, open, headerVisible, onMouseEnter, onMouseLeave }) {
+// React calls this component when AppLayout renders <Sidebar />, passing the current navigation query result as a prop.
+export default function Sidebar({ navigation, navigationRoutes, open, headerVisible, onMouseEnter, onMouseLeave }) {
+  const { t } = useAppTranslation();
   const { pathname } = useLocation();
+  const activeRoute = getNavigationRoute(navigationRoutes, pathname);
   let navigationMessage;
   if (navigation.isPending) {
-    navigationMessage = "Loading menu…";
+    navigationMessage = HINTS.COMMON.LOADING_MENU;
   } else if (navigation.error?.response?.status === 401) {
-    navigationMessage = "Sign in to load the menu.";
+    navigationMessage = ERRORS.NAVIGATION.SIGN_IN_MENU;
   } else if (navigation.isError) {
-    navigationMessage = "Could not load the menu.";
+    navigationMessage = ERRORS.NAVIGATION.MENU_LOAD_FAILED;
   } else if (navigation.data.length === 0) {
-    navigationMessage = "No menu items available.";
+    navigationMessage = HINTS.COMMON.NO_MENU_ITEMS;
   }
 
   return (
-    <Box component="nav" aria-label="eFile navigation" onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} sx={{
+    <Box component="nav" aria-label={t("ui.efile_navigation")} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} sx={{
       position: "fixed",
       top: headerVisible ? 60 : 0,
       left: 0,
@@ -168,8 +176,6 @@ export default function Sidebar({ navigation, open, headerVisible, onMouseEnter,
       zIndex: 1250,
       boxShadow: open ? "4px 0 12px rgba(0,0,0,0.15)" : "2px 0 6px rgba(0,0,0,0.10)",
     }}>
-      <link rel="stylesheet" href={`${iconAssets}/vendor/bootstrap-icons/bootstrap-icons.css`} precedence="sidebar-icons" />
-      <link rel="stylesheet" href={`${iconAssets}/css/all.min.css`} precedence="sidebar-icons" />
       {navigationMessage ? (
         open && (
           <Typography role="status" variant="body2" sx={{ px: 2, pt: 1, color: "#fff" }}>
@@ -178,8 +184,10 @@ export default function Sidebar({ navigation, open, headerVisible, onMouseEnter,
         )
       ) : (
         <List sx={{ pt: 1 }}>
+          {/* Each item has id, label, and icon, plus screenKey for a link or children for a group. */}
+          {/* Render one SidebarItem per top-level entry and use its ID as the React key. */}
           {navigation.data.map((item) => (
-            <SidebarItem key={item.id} item={item} open={open} pathname={pathname} />
+            <SidebarItem key={item.id} item={item} open={open} pathname={pathname} navigationRoutes={navigationRoutes} activeRoute={activeRoute} />
           ))}
         </List>
       )}

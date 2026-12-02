@@ -1,3 +1,4 @@
+import { HINTS } from "../../../constants/messages";
 const f = (label, fieldName, fieldType, readonly, mandatory, displayOrder, options = null, showInleft = "N", visibleWhen) => ({ label, fieldName, fieldType, readonly, mandatory, displayOrder, options, showInleft, visibleWhen });
 const yn = [{ value: "Y", label: "YES" }, { value: "N", label: "NO" }];
 const employed = { field: "employed", value: "Y" };
@@ -86,7 +87,7 @@ export const schemaToControllerFields = (schema, masterOptions = {}) => [...sche
     required: field.mandatory === "Y" && !hasMissingMaster,
     options, accept: field.fieldType === "file" ? ".jpg,.jpeg,.png" : undefined,
     visibleWhen: field.visibleWhen,
-    placeholder: hasMissingMaster ? "Master data/API pending" : field.fieldType === "search_lookup" ? "Enter lookup value (API pending)" : undefined
+    placeholder: hasMissingMaster ? HINTS.ORDER.MASTER_DATA_PENDING_PLACEHOLDER : field.fieldType === "search_lookup" ? HINTS.ORDER.LOOKUP_PENDING_PLACEHOLDER : undefined
   };
 });
 export const emptySchemaValues = (schema) => Object.fromEntries(schema.map(field => [field.fieldName, ""]));

@@ -3,23 +3,7 @@ import {
     getUserContext,
     REFERENCE_USER_CONTEXT
 } from "../../../api/httpClient";
-
-export const getAllCreatedFilesApi = async () => {
-    const user = getUserContext();
-    const postId = String(user.posts).trim(); 
-    const payload = {
-        postId: postId,
-        start: 0,
-        length: 100,
-        draw: 1,
-        search: ""
-    };
-    const response = await httpClient.post(
-        "/api/file/Created",
-        payload
-    );
-    return response.data?.data?.data || [];
-};
+import { postApi } from "../../../api/commonApi";
 
 export const getInboxFilesApi = async () => {
     const user = getUserContext();
@@ -42,7 +26,11 @@ export const getInboxFilesApi = async () => {
     }));
 };
 
-
+/*-----------File Create------------*/
+export const generateFile = async (payload) => {
+  const response = await httpClient.post("/api/file/Generatefile", payload);
+  return response.data;
+};
 /* ---------- File Advance Search ---------- */
 export const advanceSearchFilesApi = async (payload) => {
     const response = await httpClient.post("/api/file/AdvanceSearch", payload);
@@ -76,19 +64,39 @@ export const normalizeAdvanceSearchFilesData = (response) => {
 
 /* ---------- Pull Up ---------- */
 export const validatePullFileApi = async (documentId, movementId) => {
-    const response = await httpClient.post("/api/file/pull/validate", {
+    const response = await postApi("/api/file/pull/validate", {
         documentId,
         movementId: movementId ?? null,
     });
-    return response.data; // { success, data: { allowed, message, movementId, currentlyWithPostId } }
+    return response; // { success, data: { allowed, message, movementId, currentlyWithPostId } }
 };
 
 export const pullFileApi = async ({ documentId, senderPostId, receiverPostId, remarks }) => {
-    const response = await httpClient.post("/api/file/pull", {
+    const response = await postApi("/api/file/pull", {
         documentId,
         senderPostId,
         receiverPostId,
         remarks,
     });
-    return response.data;
+    return response;
 };
+/*--------- PULL BACK ----------*/
+export const canPullbackApi = async (documentId, movementId) => {
+  const response = await postApi("/api/movement/canPullback", {
+    documentId,
+    movementId: String(movementId),
+  });
+
+  return response;
+};
+export const pullbackApi = async ({ documentId, pullbackRemarks }) => {
+  const response = await postApi("/api/movement/pullback", {
+    documentId,
+    pullbackRemarks,
+  });
+
+  return response;
+};
+// postApi("/api/file/close", [
+//   { documentId: "ENC_DOC_ID_123", remarks: "Done" },
+// ]);

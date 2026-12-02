@@ -1,25 +1,35 @@
+import { useQuery } from "@tanstack/react-query";
+import { getUserContext } from "../../../api/httpClient";
+import { useAppTranslation } from "../../../hooks/useAppTranslation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Button, Chip, Dialog, IconButton, MenuItem, Select, TextField, Tooltip } from "@mui/material";
+import { ERRORS, HINTS } from "../../../constants/messages";
+import { Alert, Button, Chip, CircularProgress, Dialog, IconButton, MenuItem, Select, TextField, Tooltip } from "@mui/material";
 import { AttachFileRounded, CalendarMonthOutlined, CheckCircleRounded, CloseRounded, DescriptionOutlined, FileOpenOutlined, FolderOutlined, PictureAsPdfOutlined, ReceiptLongOutlined, SearchRounded, UploadFileRounded } from "@mui/icons-material";
 import DataTableController from "../../../components/common/DataTableController/DataTableController";
 import FormController from "../../../components/common/FormController/FormController";
-import { appendFileReceiptLinks, deleteUploadedBlob, readAvailableReceipts, readFileReceiptLinks, readUploadedBlob, saveUploadedBlob } from "../store/receiptAttachmentStorage";
+import { appendFileReceiptLinks, deleteUploadedBlob, readFileReceiptLinks, readUploadedBlob, saveUploadedBlob } from "../store/receiptAttachmentStorage";
+import { viewFileApi } from "../api/file_view";
+import { getLinkReceiptCandidatesApi } from "../../receipts/api/receiptApi";
 import "./AttachReceiptsModal.css";
+
+const EMPTY_RECEIPTS = [];
 const REMARK_FIELDS = [
-  { name: "remarks", label: "Remarks", type: "textarea", minRows: 2, required: true, placeholder: "Enter attachment remarks..." }
+  { name: "remarks", label: "Remarks", type: "textarea", minRows: 2, required: true, placeholder: HINTS.FILE_VIEW.ATTACH_REMARKS_PLACEHOLDER }
 ];
 const createId = () => typeof crypto !== "undefined" && "randomUUID" in crypto
   ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const yearOf = (value) => {
+  const formattedYear = /^\d{2}\/\d{2}\/(\d{4})\b/.exec(value);
+  if (formattedYear) return formattedYear[1];
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "" : String(date.getFullYear());
 };
 const sizeOf = (size) => size >= 1024 * 1024
   ? `${(size / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(size / 1024)} KB`;
-export default function AttachReceiptsModal({ open, files, onClose, onAttached, receipts }) {
+export default function AttachReceiptsModal({ open, targetFile, onClose, onAttached }) {
+  const { t } = useAppTranslation();
   const inputRef = useRef(null);
-  const available = receipts ?? readAvailableReceipts();
-  const [year, setYear] = useState(String(new Date().getFullYear()));
+  const [year, setYear] = useState("");
   const [query, setQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
   const [pending, setPending] = useState([]);
@@ -31,20 +41,60 @@ export default function AttachReceiptsModal({ open, files, onClose, onAttached, 
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
   const [previewFileId, setPreviewFileId] = useState(null);
-  const fileKey = files.map(file => file.fileNo).join("|");
+  // Chunk 1: Each entry point supplies one target. The ID identifies it to the API and the file number labels the dialog.
+  const { encryptedDocumentId, fileNo } = targetFile ?? {};
+  const isOpen = open && Boolean(encryptedDocumentId);
+  const { empSeqNo, posts, delegated } = getUserContext();
+  // Moving to an inactive key on close lets Query release the active request and abort it via Axios.
+  const activeFileId = isOpen ? encryptedDocumentId : null;
+
+  // Chunk 2: The candidate request depends on the target file's category and subcategory.
+  const metadataQuery = useQuery({
+    queryKey: ["receipt-target-metadata", empSeqNo, posts, delegated, activeFileId],
+    enabled: isOpen,
+    staleTime: 60_000,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const response = await viewFileApi(activeFileId, signal);
+      const metadata = response?.data?.fileMetaDataView;
+      if (!metadata) throw new Error("Could not load the target file details.");
+
+      return {
+        fileCategory: metadata.categoryCode ?? null,
+        fileSubCategory: metadata.subCategoryCode ?? null,
+      };
+    },
+  });
+
+  const categories = metadataQuery.data;
+  const candidatesQuery = useQuery({
+    // Eligibility depends on the current post and target categories. Separate keys keep results scoped to the target.
+    queryKey: ["link-receipt-candidates", empSeqNo, posts, delegated, activeFileId, categories],
+    enabled: isOpen && metadataQuery.isSuccess,
+    retry: false,
+    queryFn: ({ signal }) => getLinkReceiptCandidatesApi({ ...categories, signal }),
+  });
+
+  const failedQuery = metadataQuery.isError ? metadataQuery : candidatesQuery;
+  const cause = failedQuery.error;
+  const loadError = cause?.response?.data?.message || cause?.message ||
+    (failedQuery.isError ? "Could not load eligible receipts." : null);
+  const isLoadingReceipts = isOpen && (metadataQuery.isPending || candidatesQuery.isPending) && !loadError;
+  const available = candidatesQuery.data ?? EMPTY_RECEIPTS;
+
   useEffect(() => {
-    if (!open)
-      return;
-    setYear(String(new Date().getFullYear()));
+    if (!isOpen) return;
+    // Start with all years and reset the selection when opening the dialog or switching target files.
+    setYear("");
     setQuery("");
     setSelectedIds([]);
     setPending([]);
     setActiveId(null);
     setShowAttached(false);
     setError("");
-    setExisting(files.length ? readFileReceiptLinks(files[0].fileNo) : []);
+    setExisting(readFileReceiptLinks(fileNo));
     setRevision(n => n + 1);
-  }, [open, fileKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isOpen, encryptedDocumentId, fileNo]);
   useEffect(() => {
     if (!open)
       return;
@@ -67,7 +117,7 @@ export default function AttachReceiptsModal({ open, files, onClose, onAttached, 
         setPreviewUrl(url);
       }).catch(() => {
         if (alive)
-          setError("Unable to preview the attached file.");
+          setError(ERRORS.FILE_VIEW.ATTACH_PREVIEW_FAILED);
       });
     }
     return () => {
@@ -88,11 +138,11 @@ export default function AttachReceiptsModal({ open, files, onClose, onAttached, 
     const next = [];
     for (const file of Array.from(incoming)) {
       if (!(["application/pdf", "image/png", "image/jpeg"].includes(file.type))) {
-        setError("Only PDF, JPG and PNG files are allowed.");
+        setError(ERRORS.FILE_VIEW.ATTACH_INVALID_FILE_TYPE);
         continue;
       }
       if (file.size > 8 * 1024 * 1024) {
-        setError("Each attachment must be 8 MB or smaller.");
+        setError(ERRORS.FILE_VIEW.ATTACH_MAX_SIZE_8MB);
         continue;
       }
       next.push({ id: createId(), file });
@@ -108,17 +158,17 @@ export default function AttachReceiptsModal({ open, files, onClose, onAttached, 
   const save = async (values) => {
     if (busy)
       return;
-    if (!files.length) {
-      setError("Select at least one file first.");
+    if (!encryptedDocumentId) {
+      setError(ERRORS.FILE_VIEW.ATTACH_SELECT_FILE_FIRST);
       return;
     }
     if (!selected.length && !pending.length) {
-      setError("Select a receipt or attach a file first.");
+      setError(ERRORS.FILE_VIEW.ATTACH_SELECT_RECEIPT_OR_FILE);
       return;
     }
     const remarks = String(values.remarks ?? "").trim();
     if (!remarks) {
-      setError("Remarks are required.");
+      setError(ERRORS.COMMON.REMARKS_REQUIRED);
       return;
     }
     setBusy(true);
@@ -141,13 +191,13 @@ export default function AttachReceiptsModal({ open, files, onClose, onAttached, 
           mime: item.file.type, size: item.file.size, remarks, attachedAt: now
         }))
       ];
-      appendFileReceiptLinks(files, links);
+      appendFileReceiptLinks([targetFile], links);
       onAttached?.(links.length);
       onClose();
     }
     catch (cause) {
       await Promise.all(savedIds.map(id => deleteUploadedBlob(id).catch(() => undefined)));
-      setError(cause instanceof Error ? cause.message : "Could not save the attachments.");
+      setError(cause instanceof Error ? cause.message : ERRORS.FILE_VIEW.ATTACH_SAVE_FAILED);
     }
     finally {
       setBusy(false);
@@ -159,39 +209,50 @@ export default function AttachReceiptsModal({ open, files, onClose, onAttached, 
     { id: "subject", header: "Subject", render: row => row.subject, sortValue: row => row.subject }
   ];
   const attachedCount = existing.filter(item => item.kind === "file").length + pending.length;
-  return <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth={false} fullWidth className="attach-receipt-dialog" slotProps={{ paper: { className: "attach-receipt-paper" } }}>
+  return <Dialog open={isOpen} onClose={busy ? undefined : onClose} maxWidth={false} fullWidth className="attach-receipt-dialog" slotProps={{ paper: { className: "attach-receipt-paper" } }}>
     <div className="attach-receipt-titlebar">
       <div className="attach-receipt-title-icon"><ReceiptLongOutlined /></div>
-      <div className="attach-receipt-title-copy"><h2>Attach Receipt(s)</h2><p>{files.length} selected file{files.length === 1 ? "" : "s"} · Link receipts or upload supporting documents</p></div>
-      <IconButton onClick={onClose} disabled={busy} aria-label="Close Attach Receipts"><CloseRounded /></IconButton>
+      <div className="attach-receipt-title-copy"><h2>Attach Receipt(s)</h2></div>
+      <IconButton onClick={onClose} disabled={busy} aria-label={t("ui.close_attach_receipts")}><CloseRounded /></IconButton>
     </div>
     <div className="attach-receipt-status"><Chip label={`Available: ${rows.length}`} size="small" color="success" variant="outlined" /><Chip label={`Selected: ${selected.length}`} size="small" color="primary" variant="outlined" />
-      <span className="attach-receipt-target" title={files.map(file => file.fileNo).join(", ")}>{files.length === 1 ? files[0]?.fileNo : `${files.length} files selected`}</span>
+      <span className="attach-receipt-target" title={fileNo}>{fileNo}</span>
     </div>
     <div className="attach-receipt-two-panels">
-      <section className="attach-receipt-section" aria-label="Available receipts">
-        <div className="attach-receipt-section-top"><div><strong>Available Receipts</strong><small>Select receipt(s) to link with your file</small></div><div className="attach-receipt-year"><CalendarMonthOutlined fontSize="small" /><Select size="small" value={year} onChange={event => { setYear(String(event.target.value)); setSelectedIds([]); setActiveId(null); }} aria-label="Receipt year"><MenuItem value="">All years</MenuItem>{years.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select></div></div>
-        <TextField size="small" fullWidth placeholder="Search by receipt no. or subject" value={query} onChange={event => setQuery(event.target.value)} slotProps={{ input: { startAdornment: <SearchRounded fontSize="small" sx={{ mr: 1, color: "text.secondary" }} /> } }} />
-        <div className="attach-receipt-table-wrap"><DataTableController rows={rows} columns={columns} getRowId={row => row.id} selectionMode="multiple" selectedIds={selectedIds} onSelectionChange={ids => {
+      <section className="attach-receipt-section" aria-label={t("ui.available_receipts")}>
+        <div className="attach-receipt-section-top"><div><strong>{t("ui.available_receipts_2")}</strong><small>{HINTS.FILE_VIEW.ATTACH_SELECT_RECEIPTS_HINT}</small></div><div className="attach-receipt-year"><CalendarMonthOutlined fontSize="small" /><Select size="small" value={year} onChange={event => { setYear(String(event.target.value)); setSelectedIds([]); setActiveId(null); }} aria-label={t("ui.receipt_year")}><MenuItem value="">{t("ui.all_years")}</MenuItem>{years.map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}</Select></div></div>
+        <TextField size="small" fullWidth placeholder={t("ui.search_by_receipt_no_or_subject")} value={query} onChange={event => setQuery(event.target.value)} slotProps={{ input: { startAdornment: <SearchRounded fontSize="small" sx={{ mr: 1, color: "text.secondary" }} /> } }} />
+        <div className="attach-receipt-table-wrap" aria-busy={isLoadingReceipts}>
+          {isLoadingReceipts ? (
+            <div className="attach-receipt-empty" role="status">
+              <CircularProgress size={22} />
+              <span>Loading eligible receipts...</span>
+            </div>
+          ) : loadError ? (
+            <Alert severity="error" action={<Button color="inherit" disabled={failedQuery.isFetching} onClick={() => void failedQuery.refetch()}>Retry</Button>}>
+              {loadError}
+            </Alert>
+          ) : <DataTableController rows={rows} columns={columns} getRowId={row => row.id} selectionMode="multiple" selectedIds={selectedIds} onSelectionChange={ids => {
           setSelectedIds(ids); if (ids.length) {
             setActiveId(String(ids[0]));
             setShowAttached(false);
           }
-        }} enableSearch={false} initialPageSize={10} pageSizeOptions={[5, 10, 20]} emptyMessage="No receipts available for this year. Connect the Receipt API or attach a local file." className="attach-receipt-table" /></div>
+        }} enableSearch={false} initialPageSize={10} pageSizeOptions={[5, 10, 20]} emptyMessage={HINTS.FILE_VIEW.ATTACH_EMPTY_RECEIPTS} className="attach-receipt-table" />}
+        </div>
       </section>
-      <section className="attach-receipt-section attach-receipt-preview" aria-label="Receipt preview and attached files">
-        <div className="attach-receipt-section-top"><div><strong>{showAttached ? "Attached Files" : "Receipt Preview"}</strong><small>{showAttached ? "Uploaded and previously linked documents" : "View the selected receipt"}</small></div><div className="attach-receipt-preview-actions"><Button size="small" variant={!showAttached ? "contained" : "outlined"} onClick={() => { setShowAttached(false); setPreviewFileId(null); }}>Preview</Button><Button size="small" variant={showAttached ? "contained" : "outlined"} startIcon={<FolderOutlined />} onClick={() => setShowAttached(true)}>Attached Files ({attachedCount})</Button></div></div>
+      <section className="attach-receipt-section attach-receipt-preview" aria-label={t("ui.receipt_preview_and_attached_files")}>
+        <div className="attach-receipt-section-top"><div><strong>{showAttached ? "Attached Files" : "Receipt Preview"}</strong><small>{showAttached ? HINTS.FILE_VIEW.ATTACH_UPLOADED_SUBTITLE : HINTS.FILE_VIEW.ATTACH_PREVIEW_SUBTITLE}</small></div><div className="attach-receipt-preview-actions"><Button size="small" variant={!showAttached ? "contained" : "outlined"} onClick={() => { setShowAttached(false); setPreviewFileId(null); }}>{t("efile.btn.preview")}</Button><Button size="small" variant={showAttached ? "contained" : "outlined"} startIcon={<FolderOutlined />} onClick={() => setShowAttached(true)}>Attached Files ({attachedCount})</Button></div></div>
         <div className="attach-receipt-preview-body">
           {showAttached ? <>
-            <div className="attach-receipt-upload-bar"><input ref={inputRef} type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple hidden onChange={event => addFiles(event.target.files)} /><Button variant="outlined" startIcon={<UploadFileRounded />} onClick={() => inputRef.current?.click()} disabled={busy}>Attach File</Button><small>PDF, JPG or PNG · Max 8 MB per file</small></div>
-            {existing.filter(item => item.kind === "file").map(item => <div className="attach-receipt-upload-row" key={item.id}><DescriptionOutlined fontSize="small" /><button type="button" onClick={() => setPreviewFileId(item.id)}>{item.name}</button><small>{sizeOf(item.size)}</small><Chip label="Saved" size="small" color="success" variant="outlined" /></div>)}
-            {pending.map(item => <div className="attach-receipt-upload-row" key={item.id}><AttachFileRounded fontSize="small" /><button type="button" onClick={() => setPreviewFileId(item.id)}>{item.file.name}</button><small>{sizeOf(item.file.size)}</small><Tooltip title="Remove pending file"><IconButton size="small" onClick={() => {
+            <div className="attach-receipt-upload-bar"><input ref={inputRef} type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple hidden onChange={event => addFiles(event.target.files)} /><Button variant="outlined" startIcon={<UploadFileRounded />} onClick={() => inputRef.current?.click()} disabled={busy}>{t("ui.attach_file")}</Button><small>{t("ui.pdf_jpg_or_png_max_8_mb_per_file")}</small></div>
+            {existing.filter(item => item.kind === "file").map(item => <div className="attach-receipt-upload-row" key={item.id}><DescriptionOutlined fontSize="small" /><button type="button" onClick={() => setPreviewFileId(item.id)}>{item.name}</button><small>{sizeOf(item.size)}</small><Chip label={t("ui.saved")} size="small" color="success" variant="outlined" /></div>)}
+            {pending.map(item => <div className="attach-receipt-upload-row" key={item.id}><AttachFileRounded fontSize="small" /><button type="button" onClick={() => setPreviewFileId(item.id)}>{item.file.name}</button><small>{sizeOf(item.file.size)}</small><Tooltip title={t("ui.remove_pending_file")}><IconButton size="small" onClick={() => {
               setPending(old => old.filter(file => file.id !== item.id)); if (previewFileId === item.id)
                 setPreviewFileId(null);
             }}><CloseRounded fontSize="small" /></IconButton></Tooltip></div>)}
-            {!existing.some(item => item.kind === "file") && !pending.length && <div className="attach-receipt-empty"><FolderOutlined /><p>No files attached yet</p><span>Use Attach File to add a PDF or image.</span></div>}
-            {previewUrl && <div className="attach-receipt-upload-preview">{previewMime === "image/png" || previewMime === "image/jpeg" ? <img src={previewUrl} alt="Attachment preview" /> : <iframe title="Attached document preview" src={previewUrl} />}</div>}
-          </> : active ? <div className="attach-receipt-selected-preview"><div className="attach-receipt-selected-heading"><PictureAsPdfOutlined color="primary" /><div><strong>{active.receiptNo}</strong><span>{active.subject}</span></div></div>{active.pdfUrl ? <iframe title={`Receipt ${active.receiptNo}`} src={active.pdfUrl} /> : <div className="attach-receipt-empty"><FileOpenOutlined /><p>Receipt selected</p><span>PDF preview will appear when its document URL is provided by the Receipt API.</span></div>}</div> : <div className="attach-receipt-empty"><ReceiptLongOutlined /><p>No receipt selected</p><span>Choose a receipt from the left or use Attached Files to upload a document.</span></div>}
+            {!existing.some(item => item.kind === "file") && !pending.length && <div className="attach-receipt-empty"><FolderOutlined /><p>{t("ui.no_files_attached_yet")}</p><span>{t("ui.use_attach_file_to_add_a_pdf_or_image")}</span></div>}
+            {previewUrl && <div className="attach-receipt-upload-preview">{previewMime === "image/png" || previewMime === "image/jpeg" ? <img src={previewUrl} alt="Attachment preview" /> : <iframe title={t("ui.attached_document_preview")} src={previewUrl} />}</div>}
+          </> : active ? <div className="attach-receipt-selected-preview"><div className="attach-receipt-selected-heading"><PictureAsPdfOutlined color="primary" /><div><strong>{active.receiptNo}</strong><span>{active.subject}</span></div></div>{active.pdfUrl ? <iframe title={`Receipt ${active.receiptNo}`} src={active.pdfUrl} /> : <div className="attach-receipt-empty"><FileOpenOutlined /><p>{t("ui.receipt_selected")}</p><span>{t("ui.pdf_preview_will_appear_when_its_document_url_is")}</span></div>}</div> : <div className="attach-receipt-empty"><ReceiptLongOutlined /><p>{t("receipt.alert.noselected")}</p><span>{t("ui.choose_a_receipt_from_the_left_or_use_attached_f")}</span></div>}
         </div>
       </section>
     </div>

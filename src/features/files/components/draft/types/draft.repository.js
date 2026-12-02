@@ -1,3 +1,4 @@
+import { ERRORS } from "../../../../../constants/messages";
 /** Swap this adapter for an Axios/API adapter without changing the UI. */
 const KEY = (fileId) => `selo-ordinary-drafts:v1:${fileId}`;
 const DB_NAME = "selo-ordinary-draft-files";
@@ -11,7 +12,7 @@ function openDb() {
         db.createObjectStore(STORE);
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("Cannot open draft PDF storage"));
+    request.onerror = () => reject(request.error ?? new Error(ERRORS.DRAFT.STORAGE_OPEN_FAILED));
   });
 }
 async function blobAction(mode, operation) {
@@ -21,8 +22,8 @@ async function blobAction(mode, operation) {
       const tx = db.transaction(STORE, mode);
       const req = operation(tx.objectStore(STORE));
       req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error ?? new Error("Draft PDF storage error"));
-      tx.onerror = () => reject(tx.error ?? new Error("Draft PDF transaction error"));
+      req.onerror = () => reject(req.error ?? new Error(ERRORS.DRAFT.STORAGE_ERROR));
+      tx.onerror = () => reject(tx.error ?? new Error(ERRORS.DRAFT.STORAGE_TX_ERROR));
     });
   }
   finally {

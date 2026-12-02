@@ -1,6 +1,7 @@
 import TextField from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
-const AppSelect = ({ name, options, onChange, emptyLabel = "--Select--", showEmptyOption = true, className = "", sx, slotProps, ...props }) => {
+import { HINTS } from "../../constants/messages";
+const AppSelect = ({ name, options, onChange, emptyLabel = HINTS.COMMON.DEFAULT_SELECT, showEmptyOption = true, className = "", sx, slotProps, ...props }) => {
   return (<TextField {...props} select name={name} fullWidth size="small" className={`app-select ${className}`.trim()} data-component="app-select" data-field={name} onChange={(event) => onChange?.(event.target.value)} slotProps={{
     ...slotProps,
     select: {

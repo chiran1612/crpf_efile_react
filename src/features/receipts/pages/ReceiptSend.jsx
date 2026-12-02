@@ -1,5 +1,7 @@
+import { useAppTranslation } from "../../../hooks/useAppTranslation";
 // 1011 START
 import { Alert, Box, Button, CircularProgress, Typography } from "@mui/material";
+import { HINTS } from "../../../constants/messages";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
@@ -15,6 +17,7 @@ import { receiptSendStyles as styles } from "../styles/ReceiptSend.styles";
 // 1011 END
 
 const ReceiptSend = () => {
+  const { t } = useAppTranslation();
   // 1011 START
   const {
     selectedReceipts,
@@ -91,9 +94,9 @@ const ReceiptSend = () => {
   return (<Box className="receipt-send-page app-page" data-page="receipt-send" sx={styles.page}>
     <Box className="receipt-send-page-header app-page-header" data-component="page-header" sx={styles.pageHeader}>
       <DescriptionOutlinedIcon sx={styles.pageHeaderIcon} />
-      <Typography sx={styles.pageTitle}>eReceipt</Typography>
+      <Typography sx={styles.pageTitle}>{t("receipt.breadcrumb.ereceipt")}</Typography>
       <Typography sx={styles.breadcrumbSlash}>/</Typography>
-      <Typography sx={styles.breadcrumbActive}>Send</Typography>
+      <Typography sx={styles.breadcrumbActive}>{t("ui.send")}</Typography>
     </Box>
 
     {selectedReceipts.length === 0 ? (
@@ -106,7 +109,7 @@ const ReceiptSend = () => {
         }
         sx={{ mx: 1.5, mt: 1 }}
       >
-        No receipts selected for sending. Select one or more receipts from Created, Inbox, or View Receipt.
+        {HINTS.RECEIPT.SEND_EMPTY_WARNING}
       </Alert>
     ) : null}
 
@@ -115,7 +118,7 @@ const ReceiptSend = () => {
         severity="error"
         action={
           <Button color="inherit" size="small" onClick={retryMaster}>
-            Retry
+            {t("efile.note.pagination.retry")}
           </Button>
         }
         sx={{ mx: 1.5, mt: 1 }}
@@ -127,17 +130,17 @@ const ReceiptSend = () => {
     <Box className="receipt-send-content" data-component="send-content" sx={styles.mainContent}>
       <Box className="receipt-send-left-panel" data-component="send-form-panel" sx={styles.panel}>
         {/* 1. Organization */}
-        <SubSectionTitle title="Organization" icon={<AssignmentOutlinedIcon />} />
+        <SubSectionTitle title={t("ui.organization")} icon={<AssignmentOutlinedIcon />} />
         <Box className="receipt-send-organization-form" data-section="organization" sx={{ px: 1.5, py: 1.5, borderBottom: "1px solid", borderColor: "divider" }}>
           <Box sx={{ maxWidth: 360 }}>
-            <FormField name="branch" label="Organization" required>
+            <FormField name="branch" label={t("ui.organization")} required>
               <AppSelect
                 name="branch"
                 value={branch}
                 disabled={isSubmitting}
                 onChange={handleBranchChange}
                 options={branchOptions}
-                emptyLabel={masterLoading ? "Loading organizations..." : "--Select--"}
+                emptyLabel={masterLoading ? HINTS.RECEIPT.SEND_LOADING_ORGS : HINTS.COMMON.DEFAULT_SELECT}
                 showEmptyOption={masterLoading || branchOptions.length === 0}
               />
             </FormField>
@@ -145,7 +148,7 @@ const ReceiptSend = () => {
         </Box>
 
         {/* 2. Recipient's Details */}
-        <SectionTitle title="Recipient's Details" />
+        <SectionTitle title={t("efile.heading.recipientdetails")} />
         <Box className="receipt-send-recipient-tabs" data-component="recipient-tabs" sx={styles.tabsContainer}>
           {tabs.map((tab) => (
             <Box
@@ -167,7 +170,7 @@ const ReceiptSend = () => {
             severity="error"
             action={
               <Button color="inherit" size="small" onClick={retryUsers}>
-                Retry
+                {t("efile.note.pagination.retry")}
               </Button>
             }
             sx={{ mx: 1.5, mt: 1 }}
@@ -189,14 +192,14 @@ const ReceiptSend = () => {
             <option value={10}>10</option>
             <option value={20}>20</option>
           </Box>
-          <Typography sx={styles.toolbarText}>entries per page</Typography>
+          <Typography sx={styles.toolbarText}>{t("ui.entries_per_page_2")}</Typography>
           <Box sx={styles.spacer} />
-          <Typography sx={styles.toolbarText}>Search:</Typography>
+          <Typography sx={styles.toolbarText}>{t("efile.btn.search")}</Typography>
           <Box className="receipt-send-recipient-search" data-field="recipientSearch" sx={styles.recipientSearch}>
             <AppInput
               name="recipientSearch"
               value={recipientSearch}
-              placeholder="Search recipient"
+              placeholder={t("ui.search_recipient")}
               onChange={handleRecipientSearchChange}
             />
           </Box>
@@ -207,9 +210,9 @@ const ReceiptSend = () => {
             <Box component="thead">
               <Box component="tr">
                 <TableHeader width={55} />
-                <TableHeader>Receiver Name</TableHeader>
-                <TableHeader>Post Name</TableHeader>
-                <TableHeader>Organization</TableHeader>
+                <TableHeader>{t("efile.label.receivername")}</TableHeader>
+                <TableHeader>{t("efile.label.postname")}</TableHeader>
+                <TableHeader>{t("ui.organization")}</TableHeader>
               </Box>
             </Box>
             <Box component="tbody">
@@ -218,20 +221,20 @@ const ReceiptSend = () => {
                   <Box component="td" colSpan={4} sx={styles.emptyTableCell}>
                     <Box sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
                       <CircularProgress size={14} />
-                      <span>Loading recipients...</span>
+                      <span>{t("ui.loading_recipients")}</span>
                     </Box>
                   </Box>
                 </Box>
               ) : missingRawDocForTab ? (
                 <Box component="tr">
                   <Box component="td" colSpan={4} sx={styles.emptyTableCell}>
-                    Raw Receipt ID is required for {activeTab} recipients.
+                    {HINTS.RECEIPT.SEND_RAW_ID_REQUIRED(activeTab)}
                   </Box>
                 </Box>
               ) : paginatedRecipients.length === 0 ? (
                 <Box component="tr">
                   <Box component="td" colSpan={4} sx={styles.emptyTableCell}>
-                    No recipients found
+                    {HINTS.RECEIPT.SEND_NO_RECIPIENTS}
                   </Box>
                 </Box>
               ) : (
@@ -282,53 +285,53 @@ const ReceiptSend = () => {
 
         {/* 3. Sending Details */}
         <Box className="receipt-send-sending-details" data-section="sending-details" sx={{ mt: 1, borderTop: "1px solid", borderColor: "divider", bgcolor: "background.paper" }}>
-          <SubSectionTitle title="Sending Details" icon={<SendOutlinedIcon />} />
+          <SubSectionTitle title={t("ui.sending_details")} icon={<SendOutlinedIcon />} />
           <Box className="receipt-send-sending-form" data-component="sending-form" sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))", lg: "repeat(3, minmax(0, 1fr))" }, gap: 1.5, p: 1.5 }}>
-            <FormField name="to" label="To" required>
+            <FormField name="to" label={t("efile.label.to")} required>
               <AppSelect
                 name="to"
                 value={to}
                 disabled={isSubmitting}
                 options={dedupedRecipientOptions}
-                emptyLabel="--Select--"
+                emptyLabel={HINTS.COMMON.DEFAULT_SELECT}
                 showEmptyOption
                 onChange={handleToChange}
               />
             </FormField>
-            <FormField name="cc" label="CC">
+            <FormField name="cc" label={t("ui.cc")}>
               <AppSelect
                 name="cc"
                 value={isSendBack ? "" : cc}
                 disabled={isSendBack || isSubmitting}
                 options={ccOptions}
-                emptyLabel={isSendBack ? "Not allowed for Send Back" : "--Select--"}
+                emptyLabel={isSendBack ? HINTS.RECEIPT.SEND_CC_DISABLED : HINTS.COMMON.DEFAULT_SELECT}
                 showEmptyOption
                 onChange={handleCcChange}
               />
             </FormField>
-            <FormField name="action" label="Action">
+            <FormField name="action" label={t("efile.table.action")}>
               <AppSelect
                 name="action"
                 value={action}
                 disabled={isSubmitting}
                 options={actionOptions}
-                emptyLabel="--Select--"
+                emptyLabel={HINTS.COMMON.DEFAULT_SELECT}
                 showEmptyOption
                 onChange={handleActionChange}
               />
             </FormField>
-            <FormField name="priority" label="Priority">
+            <FormField name="priority" label={t("efile.table.priority")}>
               <AppSelect
                 name="priority"
                 value={priority}
                 disabled={isSubmitting}
                 options={priorityOptions}
-                emptyLabel="Normal (Default)"
+                emptyLabel={HINTS.RECEIPT.SEND_PRIORITY_DEFAULT}
                 showEmptyOption
                 onChange={handlePriorityChange}
               />
             </FormField>
-            <FormField name="dueDate" label="Set Due Date">
+            <FormField name="dueDate" label={t("efile.label.setduedate")}>
               <AppDatePicker
                 name="dueDate"
                 value={dueDate}
@@ -338,7 +341,7 @@ const ReceiptSend = () => {
               />
             </FormField>
             <Box className="receipt-send-remarks-wrapper" data-field="remarks" sx={{ gridColumn: "1 / -1" }}>
-              <FormField name="remarks" label="Remarks">
+              <FormField name="remarks" label={t("ui.remarks")}>
                 <AppInput
                   name="remarks"
                   value={remarks}
@@ -346,7 +349,7 @@ const ReceiptSend = () => {
                   onChange={handleRemarksChange}
                   multiline
                   rows={2}
-                  placeholder="Enter remarks..."
+                  placeholder={t("ui.enter_remarks_2")}
                 />
               </FormField>
             </Box>
@@ -381,8 +384,8 @@ const ReceiptSend = () => {
 
       {/* Right panel */}
       <Box className="receipt-send-document-panel" data-component="document-details-panel" sx={styles.panel}>
-        <SectionTitle title="Documents Details" />
-        <SubSectionTitle title="Basic Details" icon={<InfoOutlinedIcon />} />
+        <SectionTitle title={t("efile.heading.documentdetails")} />
+        <SubSectionTitle title={t("efile.heading.basicdetails")} icon={<InfoOutlinedIcon />} />
         <Box className="receipt-send-document-toolbar" data-component="document-toolbar" sx={styles.toolbar}>
           <Box
             component="select"
@@ -396,14 +399,14 @@ const ReceiptSend = () => {
             <option value={20}>20</option>
             <option value={50}>50</option>
           </Box>
-          <Typography sx={styles.toolbarText}>entries per page</Typography>
+          <Typography sx={styles.toolbarText}>{t("ui.entries_per_page_2")}</Typography>
           <Box sx={styles.spacer} />
-          <Typography sx={styles.toolbarText}>Search:</Typography>
+          <Typography sx={styles.toolbarText}>{t("efile.btn.search")}</Typography>
           <Box className="receipt-send-document-search" data-field="documentSearch" sx={styles.documentSearch}>
             <AppInput
               name="documentSearch"
               value={documentSearch}
-              placeholder="Search document"
+              placeholder={t("ui.search_document")}
               onChange={handleDocumentSearchChange}
             />
           </Box>
@@ -413,16 +416,16 @@ const ReceiptSend = () => {
           <Box component="table" sx={styles.table}>
             <Box component="thead">
               <Box component="tr">
-                <TableHeader>Comp. No.</TableHeader>
-                <TableHeader>File No. / Receipt No.</TableHeader>
-                <TableHeader>Subject</TableHeader>
+                <TableHeader>{t("efile.table.compno")}</TableHeader>
+                <TableHeader>{t("efile.label.filenoreceiptno")}</TableHeader>
+                <TableHeader>{t("ui.subject")}</TableHeader>
               </Box>
             </Box>
             <Box component="tbody">
               {paginatedDocuments.length === 0 ? (
                 <Box component="tr">
                   <Box component="td" colSpan={3} sx={styles.emptyTableCell}>
-                    No document selected
+                    {HINTS.RECEIPT.SEND_NO_DOCUMENT}
                   </Box>
                 </Box>
               ) : (
@@ -453,26 +456,26 @@ const ReceiptSend = () => {
         </Box>
 
         <Box className="receipt-send-history" data-section="history">
-          <SubSectionTitle title="History" icon={<HistoryOutlinedIcon />} color="#ef7d32" />
+          <SubSectionTitle title={t("efile.label.history")} icon={<HistoryOutlinedIcon />} color="#ef7d32" />
           <Box className="receipt-send-history-body" data-component="history-content" sx={styles.historyBody}>
             {historyLoading ? (
               <Box sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
                 <CircularProgress size={14} />
-                <span>Loading history...</span>
+                <span>{t("ui.loading_history")}</span>
               </Box>
             ) : historyError ? (
               <Alert
                 severity="error"
                 action={
                   <Button color="inherit" size="small" onClick={retryHistory}>
-                    Retry
+                    {t("efile.note.pagination.retry")}
                   </Button>
                 }
               >
                 {historyError}
               </Alert>
             ) : historyRows.length === 0 ? (
-              "No history available."
+              HINTS.RECEIPT.SEND_NO_HISTORY
             ) : (
               <Box sx={{ display: "flex", flexDirection: "column", gap: 1, textAlign: "left" }}>
                 {historyRows.map((entry) => (

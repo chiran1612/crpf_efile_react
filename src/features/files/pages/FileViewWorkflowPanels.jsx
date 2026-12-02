@@ -1,3 +1,5 @@
+import { useAppTranslation } from "../../../hooks/useAppTranslation";
+import { ERRORS, HINTS } from "../../../constants/messages";
 import { useEffect, useMemo, useState } from "react";
 import {
   Button,
@@ -22,6 +24,7 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 function SectionHeading({ section, onBack, fileNo, children }) {
+  const { t } = useAppTranslation();
   return (
     <header className="fvw-section-heading">
       <div className="fvw-section-identity">
@@ -30,9 +33,9 @@ function SectionHeading({ section, onBack, fileNo, children }) {
         </span>
         <div className="fvw-section-labels">
           <div className="fvw-breadcrumb">
-            <span>eFile</span>
+            <span>{t("efile.breadcrumb.efile")}</span>
             <span>/</span>
-            <span>View</span>
+            <span>{t("ui.view")}</span>
           </div>
           <div className="fvw-section-title-line">
             <h1>{section}</h1>
@@ -96,6 +99,7 @@ export function FileMovementSection({
   events,
   onBack,
 }) {
+  const { t } = useAppTranslation();
   const [search, setSearch] = useState("");
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(0);
@@ -160,13 +164,13 @@ export function FileMovementSection({
               ⌕
             </span>
             <input
-              aria-label="Search movement"
+              aria-label={t("ui.search_movement")}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
                 setPage(0);
               }}
-              placeholder="Search movement"
+              placeholder={t("ui.search_movement")}
             />
           </label>
         </SectionHeading>
@@ -193,12 +197,12 @@ export function FileMovementSection({
           <table className="fvw-table">
             <thead>
               <tr>
-                <th>Sent by</th>
-                <th>Sent On</th>
-                <th>Sent To</th>
-                <th>Action</th>
-                <th>Remarks</th>
-                <th>Movement Type</th>
+                <th>{t("efile.table.sentby")}</th>
+                <th>{t("efile.table.senton")}</th>
+                <th>{t("efile.table.sentto")}</th>
+                <th>{t("efile.table.action")}</th>
+                <th>{t("ui.remarks")}</th>
+                <th>{t("efile.table.movementtype")}</th>
               </tr>
             </thead>
             <tbody>
@@ -216,7 +220,7 @@ export function FileMovementSection({
               ) : (
                 <tr>
                   <td colSpan={6} className="fvw-table-empty">
-                    No movement records available.
+                    {HINTS.FILE_VIEW.NO_MOVEMENT_RECORDS}
                   </td>
                 </tr>
               )}
@@ -258,6 +262,7 @@ export function FileMovementSection({
   );
 }
 export function FileLinkDialog({ open, fileId, onClose, onLinked }) {
+  const { t } = useAppTranslation();
   const [search, setSearch] = useState("");
   const [year, setYear] = useState("all");
   const [selected, setSelected] = useState([]);
@@ -319,11 +324,11 @@ export function FileLinkDialog({ open, fileId, onClose, onLinked }) {
     );
   const submit = () => {
     if (!selected.length) {
-      setError("Please select at least one file.");
+      setError(ERRORS.FILE.SELECT_AT_LEAST_ONE);
       return;
     }
     if (!remarks.trim()) {
-      setError("Remarks are required.");
+      setError(ERRORS.COMMON.REMARKS_REQUIRED);
       return;
     }
     try {
@@ -342,12 +347,12 @@ export function FileLinkDialog({ open, fileId, onClose, onLinked }) {
         }));
       const count = linkFilesToFile(fileId, chosen, remarks);
       if (!count) {
-        setError("Selected files are already linked.");
+        setError(ERRORS.FILE_VIEW.FILES_ALREADY_LINKED);
         return;
       }
       onLinked(count);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to link files.");
+      setError(e instanceof Error ? e.message : ERRORS.FILE_VIEW.UNABLE_TO_LINK_FILES);
     }
   };
   return (
@@ -373,7 +378,7 @@ export function FileLinkDialog({ open, fileId, onClose, onLinked }) {
                 setPage(0);
               }}
             >
-              <option value="all">All Years</option>
+              <option value="all">{t("ui.all_years_2")}</option>
               {years.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -382,8 +387,8 @@ export function FileLinkDialog({ open, fileId, onClose, onLinked }) {
             </select>
           </label>
           <input
-            aria-label="Search by Subject or File No."
-            placeholder="Search by Subject / File No."
+            aria-label={t("ui.search_by_subject_or_file_no")}
+            placeholder={t("ui.search_by_subject_file_no")}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -398,15 +403,15 @@ export function FileLinkDialog({ open, fileId, onClose, onLinked }) {
                 <th>
                   <input
                     type="checkbox"
-                    aria-label="Select all on page"
+                    aria-label={t("ui.select_all_on_page")}
                     checked={allSelected}
                     onChange={toggleAll}
                   />
                 </th>
-                <th>Nature</th>
-                <th>Comp. No.</th>
-                <th>File No.</th>
-                <th>Subject</th>
+                <th>{t("ui.nature")}</th>
+                <th>{t("efile.table.compno")}</th>
+                <th>{t("efile.table.fileno")}</th>
+                <th>{t("ui.subject")}</th>
               </tr>
             </thead>
             <tbody>
@@ -430,7 +435,7 @@ export function FileLinkDialog({ open, fileId, onClose, onLinked }) {
               ) : (
                 <tr>
                   <td colSpan={5} className="fvw-table-empty">
-                    No available files found.
+                    {HINTS.FILE_VIEW.NO_AVAILABLE_FILES}
                   </td>
                 </tr>
               )}
@@ -445,7 +450,7 @@ export function FileLinkDialog({ open, fileId, onClose, onLinked }) {
           </span>
           <div>
             <select
-              aria-label="Entries per page"
+              aria-label={t("ui.entries_per_page")}
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));
@@ -487,11 +492,11 @@ export function FileLinkDialog({ open, fileId, onClose, onLinked }) {
               setRemarks(e.target.value);
               setError("");
             }}
-            placeholder="Enter remarks here..."
+            placeholder={t("efile.placeholder.remarks")}
           />
         </label>
         <small className="fvw-character-count">
-          {1000 - remarks.length} characters left
+          {HINTS.COMMON.CHARS_LEFT(1000 - remarks.length)}
         </small>
         {error && (
           <p role="alert" className="fvw-error">
@@ -501,7 +506,7 @@ export function FileLinkDialog({ open, fileId, onClose, onLinked }) {
       </DialogContent>
       <DialogActions className="fvw-dialog-actions">
         <span>{selected.length} selected</span>
-        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={onClose}>{t("efile.btn.cancel")}</Button>
         <Button
           variant="contained"
           disabled={!selected.length || !remarks.trim()}
@@ -524,6 +529,7 @@ export function FileParkDialog({
     onClose,
     onChanged
 }) {
+  const { t } = useAppTranslation();
   const [dueDate, setDueDate] = useState("");
   const [remarks, setRemarks] = useState("");
   const [error, setError] = useState("");
@@ -566,34 +572,34 @@ export function FileParkDialog({
 
       if (parked) {
         if (!remarks.trim()) {                                   
-          setError("Remarks are required.");                     
+          setError(ERRORS.COMMON.REMARKS_REQUIRED);                     
           return;                                                
         }                                                        
         setLoading(true);
         await unparkFile(encryptedDocumentId, remarks.trim());  
-        onChanged("File unparked successfully.");
+        onChanged(HINTS.FILE_VIEW.UNPARK_FILE_SUCCESS);
         return;
       }
 
       if (!documentId) {
-        setError("Original document ID is missing.");
+        setError(ERRORS.COMMON.ORIGINAL_DOC_ID_MISSING);
         return;
       }
       if (!dueDate || dueDate < today()) {
-        setError("Please select today or a future parking due date.");
+        setError(ERRORS.FILE_VIEW.PARKING_FUTURE_DATE_REQUIRED);
         return;
       }
       if (!remarks.trim()) {
-        setError("Parking remark is required.");
+        setError(ERRORS.FILE_VIEW.PARKING_REMARK_REQUIRED);
         return;
       }
 
       setLoading(true);
       await parkFile(documentId, dueDate.split("-").reverse().join("/"), remarks.trim());
-      onChanged("File parked successfully.");
+      onChanged(HINTS.FILE_VIEW.PARK_SUCCESS);
     } catch (e) {
       console.error("Parking operation failed:", e);
-      setError(getErrorMessage(e, "Unable to update parking."));
+      setError(getErrorMessage(e, ERRORS.FILE_VIEW.PARKING_UPDATE_FAILED));
     } finally {
       setLoading(false);
     }
@@ -614,16 +620,16 @@ export function FileParkDialog({
       <DialogContent dividers>
         <p>
           {parked
-            ? "Do you want to unpark the following file?"
-            : "Do you want to park the following file?"}
+            ? HINTS.FILE.UNPARK_CONFIRM_SINGLE
+            : HINTS.FILE_VIEW.PARK_CONFIRM}
         </p>
         <div className="fvw-table-scroll">
           <table className="fvw-table">
             <thead>
               <tr>
-                <th>Comp. No.</th>
-                <th>File No.</th>
-                <th>Subject</th>
+                <th>{t("efile.table.compno")}</th>
+                <th>{t("efile.table.fileno")}</th>
+                <th>{t("ui.subject")}</th>
               </tr>
             </thead>
             <tbody>
@@ -638,7 +644,7 @@ export function FileParkDialog({
         {!parked && (
           <label className="fvw-form-label">
             <span className="fvw-label-title">
-              Parking Due Date <span className="fvw-required">*</span>
+              {t("efile.field.parkingduedate")} <span className="fvw-required">*</span>
             </span>
             <input
               type="date"
@@ -674,7 +680,7 @@ export function FileParkDialog({
         )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>{t("ui.close")}</Button>
         <Button
           variant="contained"
           onClick={submit}
@@ -684,7 +690,7 @@ export function FileParkDialog({
             (!parked && !dueDate)
           }
         >
-          {loading ? "Processing..." : parked ? "Unpark" : "OK"}
+          {loading ? HINTS.COMMON.PROCESSING : parked ? "Unpark" : "OK"}
         </Button>
       </DialogActions>
     </Dialog>

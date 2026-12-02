@@ -1,6 +1,8 @@
+import { useAppTranslation } from "../../../hooks/useAppTranslation";
 // 1211 START
 import { useState } from "react";
 import { Alert, Box, Button, CircularProgress, Dialog, DialogContent, IconButton, TextField, Typography } from "@mui/material";
+import { ERRORS, HINTS } from "../../../constants/messages";
 // 1211 END
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 // 1911 START
@@ -16,6 +18,7 @@ const ClosedReceiptDialog = ({
   isSubmitting = false,
   errorMessage = "",
 }) => {
+  const { t } = useAppTranslation();
   const [remarks, setRemarks] = useState("");
   const [validationError, setValidationError] = useState("");
 
@@ -37,7 +40,7 @@ const ClosedReceiptDialog = ({
       return;
     }
     if (!remarks.trim()) {
-      setValidationError("Please enter remarks.");
+      setValidationError(ERRORS.COMMON.ENTER_REMARKS);
       return;
     }
     setValidationError("");
@@ -74,7 +77,7 @@ const ClosedReceiptDialog = ({
     <Box sx={styles.header}>
       {/* 1911 START */}
       <Typography sx={styles.headerTitle}>
-        Close Receipt Confirmation
+        {t("receipt.modal.closetitle")}
       </Typography>
       {/* 1911 END */}
 
@@ -91,8 +94,8 @@ const ClosedReceiptDialog = ({
       {/* 1911 START */}
       <Typography sx={styles.questionText || { mb: 1.5, fontSize: "0.82rem", fontWeight: 500, color: "text.primary" }}>
         {selectedReceipts.length > 1
-          ? "Do you want to close the following receipts?"
-          : "Do you want to close the following receipt?"}
+          ? HINTS.RECEIPT.CLOSE_CONFIRM_MULTIPLE
+          : HINTS.RECEIPT.CLOSE_CONFIRM_SINGLE}
       </Typography>
       {/* 1911 END */}
 
@@ -112,11 +115,11 @@ const ClosedReceiptDialog = ({
             <Box component="tr">
               {/* 1911 START */}
               <Box component="th" sx={{ ...styles.tableHeader, width: "30%" }}>
-                Comp. No.
+                {t("efile.table.compno")}
               </Box>
 
               <Box component="th" sx={{ ...styles.tableHeader, width: "45%" }}>
-                Receipt No.
+                {t("efile.table.receiptno")}
               </Box>
 
               <Box component="th" sx={{ ...styles.tableHeader, width: "25%" }}>
@@ -161,7 +164,7 @@ const ClosedReceiptDialog = ({
             rows={3}
             size="small"
             disabled={isSubmitting}
-            placeholder="Enter remarks here..."
+            placeholder={t("efile.placeholder.remarks")}
             value={remarks}
             onChange={(event) => {
               setRemarks(event.target.value);
@@ -199,7 +202,7 @@ const ClosedReceiptDialog = ({
         onClick={handleClose}
         sx={styles.cancelButton}
       >
-        Cancel
+        {t("efile.btn.cancel")}
       </Button>
       {/* 1911 END */}
     </Box>

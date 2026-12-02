@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ERRORS, HINTS } from "../../../constants/messages";
 import { getUserContext } from "../../../api/httpClient";
 import {
   closeReceiptsApi,
@@ -78,7 +79,7 @@ const useReceiptInbox = () => {
           return;
         }
         if (response?.success === false) {
-          failWith(response?.message || "Failed to fetch inbox receipts.");
+          failWith(response?.message || ERRORS.RECEIPT.FETCH_INBOX_FAILED);
           return;
         }
         const normalized = normalizeInboxReceiptsData(response);
@@ -94,7 +95,7 @@ const useReceiptInbox = () => {
         if (cancelled) {
           return;
         }
-        failWith(extractApiErrorMessage(error, "Unable to fetch inbox receipts from server."));
+        failWith(extractApiErrorMessage(error, ERRORS.RECEIPT.FETCH_INBOX_SERVER_ERROR));
       });
 
     return () => {
@@ -201,9 +202,7 @@ const useReceiptInbox = () => {
     if (targetFileId) {
       navigate(`/files/view/${encodeURIComponent(targetFileId)}`, {
         state: {
-          notice: targetFileNo
-            ? `${count} receipt(s) added to file ${targetFileNo} successfully.`
-            : `${count} receipt(s) added to file successfully.`,
+          notice: HINTS.RECEIPT.ADDED_TO_FILE_SUCCESS(count, targetFileNo),
         },
       });
     }
@@ -253,7 +252,7 @@ const useReceiptInbox = () => {
 
       const response = await closeReceiptsApi(closeItems);
       if (response?.success === false) {
-        setCloseError(response?.message || "Failed to close selected receipt(s).");
+        setCloseError(response?.message || ERRORS.RECEIPT.CLOSE_SELECTED_FAILED);
         return;
       }
 
@@ -262,7 +261,7 @@ const useReceiptInbox = () => {
       navigate("/receipts/closed");
     } catch (error) {
       setCloseError(
-        extractApiErrorMessage(error, "Unable to close selected receipt(s) on server.")
+        extractApiErrorMessage(error, ERRORS.RECEIPT.CLOSE_SELECTED_SERVER_ERROR)
       );
     } finally {
       setIsClosing(false);

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ERRORS } from "../../../constants/messages";
 import { getUserContext } from "../../../api/httpClient";
 import {
   extractApiErrorMessage,
@@ -6,7 +7,7 @@ import {
   normalizeClosedReceiptsData,
 } from "../api/receiptApi";
 
-const DEFAULT_ORDER = "rec.created_on";
+const DEFAULT_ORDER = "";
 const DEFAULT_ORDER_DIR = "DESC";
 
 /** Fetches a page of closed receipts from the server. Exposes `reload`, which the page calls from its refresh and retry buttons.*/
@@ -54,7 +55,7 @@ const useClosedReceipts = ({ currentPage, rowsPerPage, search }) => {
           return;
         }
         if (response?.success === false) {
-          failWith(response?.message || "Failed to fetch closed receipts.");
+          failWith(response?.message || ERRORS.RECEIPT.FETCH_CLOSED_FAILED);
           return;
         }
         const normalized = normalizeClosedReceiptsData(response);
@@ -70,7 +71,7 @@ const useClosedReceipts = ({ currentPage, rowsPerPage, search }) => {
         if (cancelled) {
           return;
         }
-        failWith(extractApiErrorMessage(error, "Unable to fetch closed receipts from server."));
+        failWith(extractApiErrorMessage(error, ERRORS.RECEIPT.FETCH_CLOSED_SERVER_ERROR));
       });
     return () => {
       cancelled = true;

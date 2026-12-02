@@ -1,4 +1,6 @@
+import { useAppTranslation, useTableLabel } from "../../../hooks/useAppTranslation";
 import { useState } from "react";
+import { HINTS } from "../../../constants/messages";
 import { Alert, Box, Button, Checkbox, CircularProgress, IconButton, InputAdornment, MenuItem, Select, TextField, Tooltip, Typography } from "@mui/material";
 import { AccessTimeOutlined, ArrowBackIosNewRounded, ArrowForwardIosRounded, AttachFileOutlined, CancelOutlined, DescriptionOutlined, GridViewRounded, InboxOutlined, ListRounded, MarkEmailReadOutlined, ReceiptLongOutlined, RefreshRounded, SearchRounded, SendOutlined, SortRounded, TuneRounded, VisibilityOutlined } from "@mui/icons-material";
 import ReceiptGridCard from "../components/ReceiptGridCard";
@@ -27,6 +29,8 @@ const columnDefs = [
 const STATUS_OPTIONS = ["All", "Unread", "Read", "Needs Attention"];
 
 export default function ReceiptInbox() {
+  const { t } = useAppTranslation();
+  const tl = useTableLabel();
   /* =====================================================
      LOCAL UI STATE
   ===================================================== */
@@ -89,15 +93,15 @@ export default function ReceiptInbox() {
 
   const sortHeader = (label, key) => (
     <Box component="button" type="button" sx={s.sortButton(sortKey === key)} onClick={() => changeSort(key)} aria-label={`Sort by ${label}`}>
-      {label}<SortRounded sx={{ fontSize: 13, opacity: sortKey === key ? 1 : 0.45 }} />
+      {tl(label)}<SortRounded sx={{ fontSize: 13, opacity: sortKey === key ? 1 : 0.45 }} />
     </Box>
   );
 
   const summaryCards = [
-    { label: "Total Receipts", value: stats.total, sub: "In your inbox", icon: <ReceiptLongOutlined />, kind: "total" },
-    { label: "Unread Receipts", value: stats.unread, sub: "Awaiting review", icon: <InboxOutlined />, kind: "unread" },
-    { label: "Read Receipts", value: stats.read, sub: "Already opened", icon: <MarkEmailReadOutlined />, kind: "read" },
-    { label: "Needs Attention", value: stats.attention, sub: "High priority or overdue", icon: <AccessTimeOutlined />, kind: "attention" },
+    { label: "Total Receipts", value: stats.total, sub: HINTS.RECEIPT.INBOX_CARD_TOTAL, icon: <ReceiptLongOutlined />, kind: "total" },
+    { label: "Unread Receipts", value: stats.unread, sub: HINTS.RECEIPT.INBOX_CARD_UNREAD, icon: <InboxOutlined />, kind: "unread" },
+    { label: "Read Receipts", value: stats.read, sub: HINTS.RECEIPT.INBOX_CARD_READ, icon: <MarkEmailReadOutlined />, kind: "read" },
+    { label: "Needs Attention", value: stats.attention, sub: HINTS.RECEIPT.INBOX_CARD_ATTENTION, icon: <AccessTimeOutlined />, kind: "attention" },
   ];
 
   return (<Box sx={s.page} data-page="receipt-inbox">
@@ -105,15 +109,15 @@ export default function ReceiptInbox() {
       <Box sx={s.headingLeft}>
         <Box sx={s.headingIcon}><ReceiptLongOutlined /></Box>
         <Box>
-          <Box sx={s.breadcrumb}>eReceipt <Box component="span">/</Box> Receipts <Box component="span">/</Box> Inbox</Box>
-          <Typography component="h1" sx={s.pageTitle}>Receipt Inbox</Typography>
-          <Typography sx={s.pageSubtitle}>Review, track and manage receipts received at your desk.</Typography>
+          <Box sx={s.breadcrumb}>{t("receipt.breadcrumb.ereceipt")} <Box component="span">/</Box> {t("receipts")} <Box component="span">/</Box> {t("inbox")}</Box>
+          <Typography component="h1" sx={s.pageTitle}>{t("ui.receipt_inbox")}</Typography>
+          <Typography sx={s.pageSubtitle}>{t("ui.review_track_and_manage_receipts_received_at_you")}</Typography>
         </Box>
       </Box>
       <Box sx={s.headingActions}>
         {/* 1211 START */}
-        <Tooltip title="Refresh and clear filters">
-          <IconButton sx={s.iconButton} onClick={reset} aria-label="Reset Receipt Inbox filters"><RefreshRounded fontSize="small" /></IconButton>
+        <Tooltip title={t("ui.refresh_and_clear_filters")}>
+          <IconButton sx={s.iconButton} onClick={reset} aria-label={t("ui.reset_receipt_inbox_filters")}><RefreshRounded fontSize="small" /></IconButton>
         </Tooltip>
         {/* 1011 START */}
         <Box sx={s.mockLabel}>
@@ -141,13 +145,13 @@ export default function ReceiptInbox() {
         <Box sx={s.toolbarTitle}>
           <Box sx={s.toolbarIcon}><DescriptionOutlined fontSize="small" /></Box>
           <Box>
-            <Typography component="h2" sx={s.panelTitle}>Received Receipts</Typography>
+            <Typography component="h2" sx={s.panelTitle}>{t("ui.received_receipts")}</Typography>
             {/* 1211 START */}
             <Typography sx={s.panelSubtitle}>
               {isLoading ? (
                 <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
                   <CircularProgress size={12} />
-                  <span>Loading inbox receipts...</span>
+                  <span>{t("ui.loading_inbox_receipts")}</span>
                 </Box>
               ) : (
                 `${totalRecords} record(s) found`
@@ -157,16 +161,16 @@ export default function ReceiptInbox() {
           </Box>
         </Box>
         <Box sx={s.toolbarControls}>
-          <TextField size="small" placeholder="Search receipt no., subject, sender..." value={search} onChange={(event) => handleSearchChange(event.target.value)} sx={s.searchField} slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchRounded fontSize="small" /></InputAdornment> }, htmlInput: { "aria-label": "Search receipts" } }} />
-          <Tooltip title="Quick filters"><IconButton sx={s.iconButtonActive(showQuickFilters || hasActiveFilters)} onClick={() => setShowQuickFilters((value) => !value)} aria-label="Toggle quick filters"><TuneRounded fontSize="small" /></IconButton></Tooltip>
-          <Box sx={s.viewSwitch} role="group" aria-label="Display mode">
-            <Tooltip title="Table view"><IconButton sx={s.viewButton(viewMode === "table")} aria-label="Table view" aria-pressed={viewMode === "table"} onClick={() => setViewMode("table")}><ListRounded fontSize="small" /></IconButton></Tooltip>
-            <Tooltip title="Grid view"><IconButton sx={s.viewButton(viewMode === "grid")} aria-label="Grid view" aria-pressed={viewMode === "grid"} onClick={() => setViewMode("grid")}><GridViewRounded fontSize="small" /></IconButton></Tooltip>
+          <TextField size="small" placeholder={t("ui.search_receipt_no_subject_sender")} value={search} onChange={(event) => handleSearchChange(event.target.value)} sx={s.searchField} slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchRounded fontSize="small" /></InputAdornment> }, htmlInput: { "aria-label": "Search receipts" } }} />
+          <Tooltip title={t("ui.quick_filters")}><IconButton sx={s.iconButtonActive(showQuickFilters || hasActiveFilters)} onClick={() => setShowQuickFilters((value) => !value)} aria-label={t("ui.toggle_quick_filters")}><TuneRounded fontSize="small" /></IconButton></Tooltip>
+          <Box sx={s.viewSwitch} role="group" aria-label={t("ui.display_mode")}>
+            <Tooltip title={t("ui.table_view")}><IconButton sx={s.viewButton(viewMode === "table")} aria-label={t("ui.table_view")} aria-pressed={viewMode === "table"} onClick={() => setViewMode("table")}><ListRounded fontSize="small" /></IconButton></Tooltip>
+            <Tooltip title={t("ui.grid_view")}><IconButton sx={s.viewButton(viewMode === "grid")} aria-label={t("ui.grid_view")} aria-pressed={viewMode === "grid"} onClick={() => setViewMode("grid")}><GridViewRounded fontSize="small" /></IconButton></Tooltip>
           </Box>
-          <Button sx={s.actionButton("file")} variant="outlined" size="small" startIcon={<AttachFileOutlined />} disabled={!selectedReceipts.length} onClick={openPutInFile}>Put in File</Button>
-          <Button sx={s.actionButton("send")} variant="contained" size="small" startIcon={<SendOutlined />} disabled={!selectedReceipts.length} onClick={sendSelected}>Send</Button>
+          <Button sx={s.actionButton("file")} variant="outlined" size="small" startIcon={<AttachFileOutlined />} disabled={!selectedReceipts.length} onClick={openPutInFile}>{t("receipt.toolbar.putinfile")}</Button>
+          <Button sx={s.actionButton("send")} variant="contained" size="small" startIcon={<SendOutlined />} disabled={!selectedReceipts.length} onClick={sendSelected}>{t("ui.send")}</Button>
           {/* 1211 START */}
-          <Button sx={s.actionButton("close")} variant="outlined" color="error" size="small" startIcon={<CancelOutlined />} disabled={!selectedReceipts.length || isClosing} onClick={openClosed}>Closed</Button>
+          <Button sx={s.actionButton("close")} variant="outlined" color="error" size="small" startIcon={<CancelOutlined />} disabled={!selectedReceipts.length || isClosing} onClick={openClosed}>{t("closed")}</Button>
           {/* 1211 END */}
         </Box>
       </Box>
@@ -177,7 +181,7 @@ export default function ReceiptInbox() {
           severity="error"
           action={
             <Button color="inherit" size="small" onClick={reload}>
-              Retry
+              {t("efile.note.pagination.retry")}
             </Button>
           }
           sx={{ mx: 1.8, mb: 1.2 }}
@@ -188,17 +192,17 @@ export default function ReceiptInbox() {
       {/* 1011 END */}
 
       {showQuickFilters && (<Box sx={s.filterRow}>
-        <Typography component="label" sx={s.filterLabel}>Receipt Status</Typography>
+        <Typography component="label" sx={s.filterLabel}>{t("ui.receipt_status")}</Typography>
         <Select size="small" value={statusFilter} sx={s.statusSelect} onChange={(event) => changeStatusFilter(event.target.value)}>
           {STATUS_OPTIONS.map((status) => <MenuItem value={status} key={status}>{status === "All" ? "All Statuses" : status}</MenuItem>)}
         </Select>
-        <Button variant="text" size="small" onClick={() => setFilterOpen(true)}>Advanced filters</Button>
-        {hasActiveFilters && <Button variant="text" size="small" onClick={reset}>Clear filters</Button>}
+        <Button variant="text" size="small" onClick={() => setFilterOpen(true)}>{t("ui.advanced_filters")}</Button>
+        {hasActiveFilters && <Button variant="text" size="small" onClick={reset}>{t("ui.clear_filters")}</Button>}
       </Box>)}
 
       {selectedReceipts.length > 0 && (<Box sx={s.selectionBar}>
         <strong>{selectedReceipts.length}</strong> receipt(s) selected
-        <Box component="button" type="button" sx={s.clearSelection} onClick={clearSelection}>Clear selection</Box>
+        <Box component="button" type="button" sx={s.clearSelection} onClick={clearSelection}>{t("ui.clear_selection")}</Box>
       </Box>)}
 
       {viewMode === "table" ? (<Box sx={s.tableScroll}>
@@ -208,7 +212,7 @@ export default function ReceiptInbox() {
               <Checkbox size="small" sx={s.headerCheckbox} checked={allSelected} indeterminate={!allSelected && someSelected} onChange={toggleAllOnPage} slotProps={{ input: { "aria-label": "Select receipts on this page" } }} />
             </Box>
             {columnDefs.map((column) => (<Box component="th" key={column.key} sx={s.tableHeader}>{sortHeader(column.label, column.key)}</Box>))}
-            <Box component="th" sx={s.tableHeader}>Actions</Box>
+            <Box component="th" sx={s.tableHeader}>{t("efile.table.actions")}</Box>
           </Box></Box>
           <Box component="tbody">
             {paginatedData.map((receipt) => (<Box component="tr" key={receipt.id} sx={s.tableRow(selectedIds.includes(receipt.id), !isRead(receipt))}>
@@ -231,7 +235,7 @@ export default function ReceiptInbox() {
               <Box component="td" sx={s.remarksCell}>{receipt.remarks || "—"}</Box>
               {/* 1211 START */}
               <Box component="td" sx={s.checkboxCell}>
-                <Tooltip title="View receipt"><IconButton size="small" aria-label={`View ${receipt.receiptNo}`} onClick={() => openReceipt(receipt)}><VisibilityOutlined fontSize="small" /></IconButton></Tooltip>
+                <Tooltip title={t("ui.view_receipt")}><IconButton size="small" aria-label={`View ${receipt.receiptNo}`} onClick={() => openReceipt(receipt)}><VisibilityOutlined fontSize="small" /></IconButton></Tooltip>
               </Box>
               {/* 1211 END */}
             </Box>))}
@@ -239,44 +243,44 @@ export default function ReceiptInbox() {
         </Box>
         {/* 1211 START */}
         {isLoading && paginatedData.length === 0 ? (<Box sx={s.emptyState}><CircularProgress size={24} />
-          <Typography component="h3" sx={s.emptyTitle}>Loading inbox receipts...</Typography>
+          <Typography component="h3" sx={s.emptyTitle}>{t("ui.loading_inbox_receipts")}</Typography>
         </Box>) : paginatedData.length === 0 && (<Box sx={s.emptyState}><InboxOutlined sx={{ fontSize: 35 }} />
-          <Typography component="h3" sx={s.emptyTitle}>No receipts found</Typography>
-          <Typography sx={s.emptySubtitle}>Try another search or filter.</Typography>
-          <Button size="small" onClick={reset}>Reset filters</Button>
+          <Typography component="h3" sx={s.emptyTitle}>{t("ui.no_receipts_found")}</Typography>
+          <Typography sx={s.emptySubtitle}>{t("ui.try_another_search_or_filter")}</Typography>
+          <Button size="small" onClick={reset}>{t("ui.reset_filters")}</Button>
         </Box>)}
         {/* 1211 END */}
       </Box>) : (<Box sx={s.gridArea}>
         <Box sx={s.gridTop}>
           <Checkbox size="small" checked={allSelected} indeterminate={!allSelected && someSelected} onChange={toggleAllOnPage} />
-          <Typography>Select all receipts on this page</Typography>
+          <Typography>{t("ui.select_all_receipts_on_this_page")}</Typography>
           <Typography sx={{ ml: "auto" }}>{paginatedData.length} displayed</Typography>
         </Box>
         <Box sx={s.gridCards}>
           {paginatedData.map((receipt) => (<Box key={receipt.id} sx={s.gridCard}>
             <ReceiptGridCard receipt={receipt} selected={selectedIds.includes(receipt.id)} onSelect={() => toggleRow(receipt.id)} />
             {/* 1211 START */}
-            <Button size="small" sx={s.gridViewAction} startIcon={<VisibilityOutlined />} onClick={() => openReceipt(receipt)}>View receipt</Button>
+            <Button size="small" sx={s.gridViewAction} startIcon={<VisibilityOutlined />} onClick={() => openReceipt(receipt)}>{t("ui.view_receipt")}</Button>
             {/* 1211 END */}
           </Box>))}
         </Box>
         {/* 1211 START */}
         {isLoading && paginatedData.length === 0 ? (
-          <Box sx={s.emptyState}><CircularProgress size={24} /><Typography>Loading inbox receipts...</Typography></Box>
-        ) : paginatedData.length === 0 && <Box sx={s.emptyState}><InboxOutlined /><Typography>No receipts found</Typography><Button onClick={reset}>Reset filters</Button></Box>}
+          <Box sx={s.emptyState}><CircularProgress size={24} /><Typography>{t("ui.loading_inbox_receipts")}</Typography></Box>
+        ) : paginatedData.length === 0 && <Box sx={s.emptyState}><InboxOutlined /><Typography>{t("ui.no_receipts_found")}</Typography><Button onClick={reset}>{t("ui.reset_filters")}</Button></Box>}
         {/* 1211 END */}
       </Box>)}
 
       <Box component="footer" sx={s.paginationFooter}>
-        <Typography sx={s.footerSummary}>Showing <strong>{showingFrom}–{showingTo}</strong> of <strong>{totalRecords}</strong> entries</Typography>
+        <Typography sx={s.footerSummary}>{t("ui.showing")} <strong>{showingFrom}–{showingTo}</strong> {t("ui.of")} <strong>{totalRecords}</strong> {t("ui.entries")}</Typography>
         <Box sx={s.paginationControls}>
-          <Typography sx={s.paginationLabel}>Rows per page</Typography>
+          <Typography sx={s.paginationLabel}>{t("ui.rows_per_page")}</Typography>
           <Select size="small" value={rowsPerPage} sx={s.rowsPerPageSelect} onChange={(event) => changeRowsPerPage(Number(event.target.value))}>
             {[10, 20, 50, 100].map((size) => <MenuItem key={size} value={size}>{size}</MenuItem>)}
           </Select>
           <Typography sx={s.pageCounter}>Page {safePage} of {totalPages}</Typography>
-          <IconButton size="small" sx={s.paginationArrow} disabled={safePage <= 1} aria-label="Previous page" onClick={() => changePage(safePage - 1)}><ArrowBackIosNewRounded fontSize="small" /></IconButton>
-          <IconButton size="small" sx={s.paginationArrow} disabled={safePage >= totalPages} aria-label="Next page" onClick={() => changePage(safePage + 1)}><ArrowForwardIosRounded fontSize="small" /></IconButton>
+          <IconButton size="small" sx={s.paginationArrow} disabled={safePage <= 1} aria-label={t("ui.previous_page")} onClick={() => changePage(safePage - 1)}><ArrowBackIosNewRounded fontSize="small" /></IconButton>
+          <IconButton size="small" sx={s.paginationArrow} disabled={safePage >= totalPages} aria-label={t("ui.next_page")} onClick={() => changePage(safePage + 1)}><ArrowForwardIosRounded fontSize="small" /></IconButton>
         </Box>
       </Box>
     </Box>

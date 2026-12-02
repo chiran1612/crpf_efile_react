@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ERRORS } from "../../../constants/messages";
 import {
   closeReceiptsApi,
   extractApiErrorMessage,
@@ -57,12 +58,12 @@ const useReceiptView = (rawId) => {
           return;
         }
         if (response?.success === false) {
-          failWith(response?.message || "Something went wrong while fetching receipt");
+          failWith(response?.message || ERRORS.RECEIPT.FETCH_VIEW_FAILED);
           return;
         }
         const normalized = normalizeViewReceiptData(response, routeId);
         if (!normalized) {
-          failWith("Receipt details not found in API response.");
+          failWith(ERRORS.RECEIPT.NOT_FOUND_IN_RESPONSE);
           return;
         }
         setApiState({ key: requestKey, data: normalized, error: "" });
@@ -71,7 +72,7 @@ const useReceiptView = (rawId) => {
         if (cancelled) {
           return;
         }
-        failWith(extractApiErrorMessage(error, "Something went wrong while fetching receipt"));
+        failWith(extractApiErrorMessage(error, ERRORS.RECEIPT.FETCH_VIEW_FAILED));
       });
 
     return () => {
@@ -142,13 +143,13 @@ const useReceiptView = (rawId) => {
         { documentId, remarks: data.remarks || "" },
       ]);
       if (response?.success === false) {
-        setCloseError(response?.message || "Failed to close receipt.");
+        setCloseError(response?.message || ERRORS.RECEIPT.CLOSE_FAILED);
         return;
       }
       setClosedReceiptOpen(false);
       navigate("/receipts/closed");
     } catch (error) {
-      setCloseError(extractApiErrorMessage(error, "Unable to close receipt on server."));
+      setCloseError(extractApiErrorMessage(error, ERRORS.RECEIPT.CLOSE_SERVER_ERROR));
     } finally {
       setIsClosing(false);
     }

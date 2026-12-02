@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ERRORS } from "../../../constants/messages";
 import { getUserContext } from "../../../api/httpClient";
 import {
   extractApiErrorMessage,
@@ -82,7 +83,7 @@ const useReceiptSent = () => {
           return;
         }
         if (response?.success === false) {
-          failWith(response?.message || "Failed to fetch sent receipts.");
+          failWith(response?.message || ERRORS.RECEIPT.FETCH_SENT_FAILED);
           return;
         }
         const normalized = normalizeSentReceiptsData(response);
@@ -98,7 +99,7 @@ const useReceiptSent = () => {
         if (cancelled) {
           return;
         }
-        failWith(extractApiErrorMessage(error, "Unable to fetch sent receipts from server."));
+        failWith(extractApiErrorMessage(error, ERRORS.RECEIPT.FETCH_SENT_SERVER_ERROR));
       });
 
     return () => {

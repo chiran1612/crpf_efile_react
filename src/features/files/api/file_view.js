@@ -1,6 +1,6 @@
 import axios from "axios";
 import { API_BASE_URL, getUserContext, getUserContextHeaders, REFERENCE_USER_CONTEXT} from "../../../api/httpClient";
-
+import { postBodyApi } from "../../../api/commonApi";
 /* HELPERS for header */
 const jsonHeaders = () => ({
   ...getUserContextHeaders(),
@@ -8,14 +8,15 @@ const jsonHeaders = () => ({
 });
 
 // Same as post, but for any HTTP method. Returns response.data.
-const request = async (method, path, data, timeout = 30000) => {
+const request = async (method, path, data, timeout = 30000, signal) => {
   const response = await axios({
     method,
     url: `${API_BASE_URL}${path}`,
     headers: jsonHeaders(),
     ...(data !== undefined && method !== "GET" ? { data } : {}),
     ...(method === "GET" && data ? { params: data } : {}),
-    timeout, 
+    timeout,
+    signal,
   });
   return response.data;
 };
@@ -27,8 +28,8 @@ const currentPostId = (postId) =>
   String(postId ?? (getUserContext().posts || REFERENCE_USER_CONTEXT.posts));
 
 /* VIEW FILE */
-export const viewFileApi = (documentId) =>
-  post("/api/file/ViewFile", { documentId });
+export const viewFileApi = (documentId, signal) =>
+  request("POST", "/api/file/ViewFile", { documentId }, undefined, signal);
 
 /* CREATED FILES LIST */
 export const getCreatedFilesApi = (params = {}) =>
@@ -43,39 +44,7 @@ export const getCreatedFilesApi = (params = {}) =>
     creationDateFrom: String(params.creationDateFrom ?? ""),
     creationDateTo: String(params.creationDateTo ?? ""),
   });
-/* SENT FILES LIST */
-export const getSentFilesListApi = (params = {}) =>
-  post("/api/file/Sent", {
-    postId: currentPostId(params.postId),
-    start: Number(params.start ?? 0),
-    length: Number(params.length ?? 20),
-    draw: Number(params.draw ?? 1),
-    search: String(params.search ?? ""),
-    orderColumn: null,
-    orderDir: "desc",
-  });
-  /*File close  */
-export const closeFileApi = async (encryptedDocumentId, remarks) => {
-    const payload = [
-        {
-            documentId: encryptedDocumentId,
-            remarks: String(remarks ?? "").trim()
-        }
-    ];
-    const response = await post("/api/file/close", payload);
-    return response;
-};
-/* CLOSED FILES LIST */
-export const getClosedFilesApi = (params = {}) =>
-  post("/api/file/Closed", {
-    postId: currentPostId(params.postId),
-    start: Number(params.start ?? 0),
-    length: Number(params.length ?? 100),
-    draw: Number(params.draw ?? 1),
-    search: String(params.search ?? ""),
-    orderColumn: null,
-    orderDir: "desc",
-  });
+
   /*reopen file*/ 
   export const reopenFileApi = async (encryptedDocumentId, remarks) => {
   return post("/api/file/reopen", {
@@ -124,3 +93,14 @@ export const getTocRowPdfApi = ({ childId, childDocumentType = "R", pdfDoc = "",
     childPdfDoc,
   });
 // 18112026 END
+//get dataform header
+//get dataform header
+//get dataform header
+export const dataformHeader = async ({ orderType, orderSubType, pdfType }) => {
+  const response = await postBodyApi(
+    "/api/dataform/header",
+    { orderType, orderSubType, pdfType }
+  );
+  console.log(response);
+  return response;
+};

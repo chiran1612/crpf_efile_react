@@ -1,7 +1,8 @@
 
 import httpClient from "./httpClient";
+import { ERRORS } from "../constants/messages";
 
-export const getErrorMessage = (error, fallback = "Something went wrong.") => {
+export const getErrorMessage = (error, fallback = ERRORS.COMMON.GENERIC) => {
     const data = error?.response?.data;
     const errors = Array.isArray(data?.errors) ? data.errors.join(", ") : data?.errors;
     return data?.message || errors || error?.message || fallback;

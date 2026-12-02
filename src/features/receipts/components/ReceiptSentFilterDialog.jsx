@@ -1,3 +1,4 @@
+import { useAppTranslation } from "../../../hooks/useAppTranslation";
 import { useEffect, useState } from "react";
 import { Box, Button, Dialog, MenuItem, TextField, Typography } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
@@ -12,6 +13,7 @@ export const emptySentReceiptFilters = {
   sentTo: "",
 };
 const ReceiptSentFilterDialog = ({ open, onClose, filters, onApply, onReset, }) => {
+  const { t } = useAppTranslation();
   const [formData, setFormData] = useState(filters);
   useEffect(() => {
     if (open) {
@@ -59,24 +61,24 @@ const ReceiptSentFilterDialog = ({ open, onClose, filters, onApply, onReset, }) 
       },
       gap: 2,
     }}>
-      <TextField size="small" label="Comp. No." value={formData.compNo} onChange={(e) => handleChange("compNo", e.target.value)} />
+      <TextField size="small" label={t("efile.table.compno")} value={formData.compNo} onChange={(e) => handleChange("compNo", e.target.value)} />
 
-      <TextField size="small" label="Document No." value={formData.documentNo} onChange={(e) => handleChange("documentNo", e.target.value)} />
+      <TextField size="small" label={t("efile.label.documentno")} value={formData.documentNo} onChange={(e) => handleChange("documentNo", e.target.value)} />
 
-      <TextField size="small" label="Receipt No." value={formData.receiptNo} onChange={(e) => handleChange("receiptNo", e.target.value)} />
+      <TextField size="small" label={t("efile.table.receiptno")} value={formData.receiptNo} onChange={(e) => handleChange("receiptNo", e.target.value)} />
 
-      <TextField size="small" label="Subject" value={formData.subject} onChange={(e) => handleChange("subject", e.target.value)} />
+      <TextField size="small" label={t("ui.subject")} value={formData.subject} onChange={(e) => handleChange("subject", e.target.value)} />
 
-      <TextField select size="small" label="Priority" value={formData.priority} onChange={(e) => handleChange("priority", e.target.value)}>
-        <MenuItem value="">All</MenuItem>
-        <MenuItem value="IMMEDIATE">IMMEDIATE</MenuItem>
+      <TextField select size="small" label={t("efile.table.priority")} value={formData.priority} onChange={(e) => handleChange("priority", e.target.value)}>
+        <MenuItem value="">{t("efile.tab.all")}</MenuItem>
+        <MenuItem value="IMMEDIATE">{t("ui.immediate")}</MenuItem>
         <MenuItem value="MOST IMMEDIATE">
           MOST IMMEDIATE
         </MenuItem>
-        <MenuItem value="NORMAL">NORMAL</MenuItem>
+        <MenuItem value="NORMAL">{t("ui.normal_2")}</MenuItem>
       </TextField>
 
-      <TextField size="small" label="Sent To" value={formData.sentTo} onChange={(e) => handleChange("sentTo", e.target.value)} />
+      <TextField size="small" label={t("efile.table.sentto")} value={formData.sentTo} onChange={(e) => handleChange("sentTo", e.target.value)} />
     </Box>
 
     <Box sx={{
@@ -88,7 +90,7 @@ const ReceiptSentFilterDialog = ({ open, onClose, filters, onApply, onReset, }) 
       gap: 1,
     }}>
       <Button size="small" variant="outlined" startIcon={<RestartAltIcon />} onClick={handleReset}>
-        Reset
+        {t("efile.btn.reset")}
       </Button>
 
       <Button size="small" variant="contained" startIcon={<SearchIcon />} onClick={() => {

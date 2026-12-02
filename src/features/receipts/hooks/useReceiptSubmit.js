@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ERRORS, HINTS } from "../../../constants/messages";
 import {
   extractApiErrorMessage,
   formatDateForReceiptApi,
@@ -12,40 +13,40 @@ const findOptionLabel = (options, value) =>
 /*Returns the first validation message, or "" when the form is valid.*/
 export const getReceiptValidationError = (formData, hasPdf) => {
   if (!hasPdf) {
-    return "Please upload receipt PDF.";
+    return ERRORS.RECEIPT.UPLOAD_PDF_REQUIRED;
   }
   if (formData.letterDate && formData.diaryDate && formData.letterDate > formData.diaryDate) {
-    return "Letter Date cannot be greater than Diary Date.";
+    return ERRORS.RECEIPT.LETTER_DATE_GT_DIARY;
   }
   if (formData.receivedDate && formData.letterDate && formData.receivedDate < formData.letterDate) {
-    return "Received Date cannot be less than Letter Date.";
+    return ERRORS.RECEIPT.RECEIVED_DATE_LT_LETTER;
   }
   if (formData.receivedDate && formData.diaryDate && formData.receivedDate > formData.diaryDate) {
-    return "Received Date cannot be greater than Diary Date.";
+    return ERRORS.RECEIPT.RECEIVED_DATE_GT_DIARY;
   }
   if (!formData.deliveryMode) {
-    return "Please select Delivery Mode.";
+    return ERRORS.RECEIPT.SELECT_DELIVERY_MODE;
   }
   if (!formData.language) {
-    return "Please select Language.";
+    return ERRORS.RECEIPT.SELECT_LANGUAGE;
   }
   if (!formData.subject.trim()) {
-    return "Please enter Subject.";
+    return ERRORS.RECEIPT.ENTER_SUBJECT;
   }
   if (!formData.ministry) {
-    return "Please select Ministry / Others.";
+    return ERRORS.RECEIPT.SELECT_MINISTRY;
   }
   if (!formData.department) {
-    return "Please select Department.";
+    return ERRORS.RECEIPT.SELECT_DEPARTMENT;
   }
   if (!formData.organisation) {
-    return "Please select Organisation.";
+    return ERRORS.RECEIPT.SELECT_ORGANISATION;
   }
   if (!formData.mainCategory) {
-    return "Please select Main Category.";
+    return ERRORS.RECEIPT.SELECT_MAIN_CATEGORY;
   }
   if (!formData.subCategory) {
-    return "Please select Sub Category.";
+    return ERRORS.RECEIPT.SELECT_SUB_CATEGORY;
   }
   return "";
 };
@@ -144,7 +145,7 @@ const useReceiptSubmit = ({
       buildGenerateReceiptPayload(formData, labels, tempPdfId)
     );
     if (response?.success === false) {
-      throw new Error(response?.message || "Failed to generate receipt.");
+      throw new Error(response?.message || ERRORS.RECEIPT.GENERATE_FAILED);
     }
 
     return mapGeneratedReceipt(response, formData, labels.organisation);
@@ -154,9 +155,9 @@ const useReceiptSubmit = ({
     if ((error?.response?.status ?? 0) >= 500 && pdfFile) {
       // Clear the temp PDF ID so a retry re-uploads cleanly.
       setUploadedPdfId("");
-      setUploadState({ status: "info", message: "PDF ready to re-upload on retry" });
+      setUploadState({ status: "info", message: HINTS.RECEIPT.UPLOAD_RETAINED_RETRY });
     }
-    showSubmitError(extractApiErrorMessage(error, "Failed to generate receipt."));
+    showSubmitError(extractApiErrorMessage(error, ERRORS.RECEIPT.GENERATE_FAILED));
   };
 
   /* Shared wrapper: validates, runs the submit, then calls onSuccess with the receipt */
@@ -192,9 +193,9 @@ const useReceiptSubmit = ({
     runSubmit((receipt) => {
       // Clear the consumed temp PDF ID so the next copy re-uploads cleanly.
       setUploadedPdfId("");
-      setUploadState({ status: "idle", message: "PDF retained locally for next copy." });
+      setUploadState({ status: "idle", message: HINTS.RECEIPT.PDF_RETAINED_COPY });
       showSubmitSuccess(
-        `Receipt ${receipt.receiptNo || receipt.receiptId} generated successfully. Form data has been retained for copy.`
+        HINTS.RECEIPT.GENERATED_COPY_SUCCESS(receipt.receiptNo || receipt.receiptId)
       );
     });
   return {

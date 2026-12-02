@@ -1,5 +1,7 @@
+import { useAppTranslation } from "../../../hooks/useAppTranslation";
 // 1011 START
 import { useEffect, useMemo, useState } from "react";
+import { ERRORS, HINTS } from "../../../constants/messages";
 import {
   Alert,
   Box,
@@ -31,6 +33,7 @@ const toNullableNumber = (value) => {
 };
 
 const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) => {
+  const { t } = useAppTranslation();
   const [selectedFileId, setSelectedFileId] = useState("");
   const [year, setYear] = useState("");
   const [search, setSearch] = useState("");
@@ -98,7 +101,7 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
           key: loadKey,
           rows: [],
           recordsTotal: 0,
-          error: "Please select at least one receipt.",
+          error: ERRORS.RECEIPT.SELECT_AT_LEAST_ONE,
         });
         return;
       }
@@ -107,7 +110,7 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
           key: loadKey,
           rows: [],
           recordsTotal: 0,
-          error: "Please select maximum 10 receipts.",
+          error: ERRORS.RECEIPT.SELECT_MAX_10,
         });
         return;
       }
@@ -153,7 +156,7 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
               key: loadKey,
               rows: [],
               recordsTotal: 0,
-              error: "Category/sub-category is missing for the selected receipt.",
+              error: ERRORS.RECEIPT.PUT_IN_FILE_MISSING_CATEGORY,
             });
             return;
           }
@@ -167,8 +170,7 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
               key: loadKey,
               rows: [],
               recordsTotal: 0,
-              error:
-                "Selected receipts with a reference number must have the same category and sub-category.",
+              error: ERRORS.RECEIPT.PUT_IN_FILE_CATEGORY_MISMATCH,
             });
             return;
           }
@@ -206,7 +208,7 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
           key: loadKey,
           rows: [],
           recordsTotal: 0,
-          error: extractApiErrorMessage(error, "Unable to load available files from server."),
+          error: extractApiErrorMessage(error, ERRORS.RECEIPT.PUT_IN_FILE_LOAD_FILES_FAILED),
         });
       }
     };
@@ -248,24 +250,24 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
       return;
     }
     if (selectedReceipts.length === 0) {
-      setSubmitError("Please select at least one receipt.");
+      setSubmitError(ERRORS.RECEIPT.SELECT_AT_LEAST_ONE);
       return;
     }
     if (selectedReceipts.length > 10) {
-      setSubmitError("Please select maximum 10 receipts.");
+      setSubmitError(ERRORS.RECEIPT.SELECT_MAX_10);
       return;
     }
     if (!selectedFileObj || (!selectedFileObj.encryptedDocumentId && !selectedFileObj.documentId)) {
-      setSubmitError("Please select a file.");
+      setSubmitError(ERRORS.RECEIPT.PUT_IN_FILE_SELECT_FILE);
       return;
     }
     const trimmedRemarks = remarks.trim();
     if (!trimmedRemarks) {
-      setSubmitError("Please enter remarks.");
+      setSubmitError(ERRORS.COMMON.ENTER_REMARKS);
       return;
     }
     if (trimmedRemarks.length > 2000) {
-      setSubmitError("Remarks must not exceed 2000 characters.");
+      setSubmitError(ERRORS.RECEIPT.PUT_IN_FILE_REMARKS_MAX_LEN);
       return;
     }
 
@@ -282,7 +284,7 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
     ];
 
     if (receiptIds.length === 0) {
-      setSubmitError("Selected receipts are missing document identifiers.");
+      setSubmitError(ERRORS.RECEIPT.PUT_IN_FILE_MISSING_IDS);
       return;
     }
 
@@ -301,7 +303,7 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
         Boolean(response?.errors)
       ) {
         setSubmitError(
-          response?.errors || response?.error || response?.message || "Failed to add receipt(s) to file."
+          response?.errors || response?.error || response?.message || ERRORS.RECEIPT.PUT_IN_FILE_FAILED
         );
         return;
       }
@@ -313,7 +315,7 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
       }
     } catch (error) {
       setSubmitError(
-        extractApiErrorMessage(error, "Unable to add receipt(s) to selected file.")
+        extractApiErrorMessage(error, ERRORS.RECEIPT.PUT_IN_FILE_UNABLE)
       );
     } finally {
       setIsSubmitting(false);
@@ -354,7 +356,7 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
         fontWeight: 600,
         fontSize: "0.95rem",
       }}>
-        Put in File
+        {t("receipt.toolbar.putinfile")}
       </Typography>
 
       <Box sx={{ flex: 1 }} />
@@ -374,7 +376,7 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
           action={
             loadError && !submitError ? (
               <Button color="inherit" size="small" onClick={() => setReloadTick((tick) => tick + 1)}>
-                Retry
+                {t("efile.note.pagination.retry")}
               </Button>
             ) : null
           }
@@ -439,7 +441,7 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
 
         <TextField
           size="small"
-          placeholder="Search by Subject"
+          placeholder={t("ui.search_by_subject")}
           value={search}
           disabled={isSubmitting}
           onChange={(e) => setSearch(e.target.value)}
@@ -479,19 +481,19 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
             zIndex: 1,
           }}>
             <Box sx={{ p: 1 }} />
-            <Box sx={{ p: 1 }}>Comp. No.</Box>
-            <Box sx={{ p: 1 }}>File No.</Box>
-            <Box sx={{ p: 1 }}>Subject</Box>
+            <Box sx={{ p: 1 }}>{t("efile.table.compno")}</Box>
+            <Box sx={{ p: 1 }}>{t("efile.table.fileno")}</Box>
+            <Box sx={{ p: 1 }}>{t("ui.subject")}</Box>
           </Box>
 
           {isLoading ? (
             <Box sx={{ p: 3, display: "flex", alignItems: "center", justifyContent: "center", gap: 1, fontSize: "0.8rem" }}>
               <CircularProgress size={16} />
-              <Typography component="span" sx={{ fontSize: "0.8rem" }}>Loading files...</Typography>
+              <Typography component="span" sx={{ fontSize: "0.8rem" }}>{t("ui.loading_files")}</Typography>
             </Box>
           ) : files.length === 0 ? (
             <Box sx={{ p: 3, textAlign: "center", color: "text.secondary", fontSize: "0.8rem" }}>
-              No created files available.
+              {HINTS.RECEIPT.PUT_IN_FILE_NO_FILES}
             </Box>
           ) : (
             files.map((file) => {
@@ -552,9 +554,9 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
             fontWeight: 600,
             fontSize: "0.78rem",
           }}>
-            <Box sx={{ p: 1 }}>Comp. No.</Box>
-            <Box sx={{ p: 1 }}>Receipt No.</Box>
-            <Box sx={{ p: 1 }}>Subject</Box>
+            <Box sx={{ p: 1 }}>{t("efile.table.compno")}</Box>
+            <Box sx={{ p: 1 }}>{t("efile.table.receiptno")}</Box>
+            <Box sx={{ p: 1 }}>{t("ui.subject")}</Box>
           </Box>
 
           {selectedReceipts.map((receipt) => (<Box key={receipt.id} sx={{
@@ -591,7 +593,7 @@ const PutInFileDialog = ({ open, onClose, selectedReceipts = [], onSuccess }) =>
               setSubmitError("");
             }
           }}
-          placeholder="Enter remarks"
+          placeholder={t("ui.enter_remarks")}
         />
       </Box>
 

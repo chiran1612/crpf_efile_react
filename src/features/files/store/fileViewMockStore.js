@@ -3,6 +3,7 @@
  * Historical notes without a `sent` flag are migrated conservatively:
  * older notes become read-only legacy records, and the latest stays pending.
  */
+import { ERRORS } from "../../../constants/messages";
 export const FILE_VIEW_NOTES_PREFIX = "selo-file-notes-v2:";
 export const fileViewNotesKey = (fileId) => `${FILE_VIEW_NOTES_PREFIX}${fileId}`;
 function normalizeLegacyNotes(notes) {
@@ -51,7 +52,7 @@ export function prepareGreenNoteFinalizations(fileIds, sentAt) {
     const state = readFileViewNotes(fileId);
     const pending = state.notes.filter(note => note.type === "green" && note.sent !== true);
     if (pending.length > 1)
-      throw new Error(`File ${fileId} has multiple pending Green Notes. Resolve them before sending.`);
+      throw new Error(ERRORS.FILE_VIEW.MULTIPLE_PENDING_GREEN_NOTES(fileId));
     if (!pending.length)
       continue;
     const updated = {

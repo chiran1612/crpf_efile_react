@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ERRORS } from "../../../constants/messages";
 
 export const initialForm = {
   letterRefNo: "",
@@ -23,7 +24,7 @@ export const initialForm = {
 
 const getLetterDateError = (formData) => {
   if (formData.letterDate && formData.diaryDate && formData.letterDate > formData.diaryDate) {
-    return "Letter Date cannot be greater than Diary Date";
+    return ERRORS.RECEIPT.LETTER_DATE_GT_DIARY_NO_DOT;
   }
   return "";
 };
@@ -33,10 +34,10 @@ const getReceivedDateError = (formData) => {
     return "";
   }
   if (formData.letterDate && formData.receivedDate < formData.letterDate) {
-    return "Received Date cannot be less than Letter Date";
+    return ERRORS.RECEIPT.RECEIVED_DATE_LT_LETTER_NO_DOT;
   }
   if (formData.diaryDate && formData.receivedDate > formData.diaryDate) {
-    return "Received Date cannot be greater than Diary Date";
+    return ERRORS.RECEIPT.RECEIVED_DATE_GT_DIARY_NO_DOT;
   }
   return "";
 };

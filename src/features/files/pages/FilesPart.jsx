@@ -1,62 +1,56 @@
-import { useCallback, useEffect, useState } from "react";
+import { useAppTranslation, useTableLabel } from "../../../hooks/useAppTranslation";
 import { Link } from "react-router-dom";
+import { HINTS } from "../../../constants/messages";
 import {
-  Alert, Button, Dialog, DialogContent, DialogTitle, IconButton,
-  Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow,
+  Alert,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TablePagination,
+  TableRow,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import FolderCopyOutlinedIcon from "@mui/icons-material/FolderCopyOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import ArrowRightIcon from "@mui/icons-material/ArrowRight";
-import {
-  getPartFileCandidates,
-  getPartFileDetails,
-  createPart,
-  errorMessage,
-} from "../api/partFileApi";
+import usePartFile from "../hooks/usePartFile";
 import "./css/FilesPart.css";
 
-/* ---------- static config ---------- */
+/* ---------- static UI config ---------- */
 const detailsLeft = [
-  ["Computer No.", "computerNumber"], ["Main Category", "category"],
-  ["Previous Reference", "previousReferences"], ["Opening Date", "openingDate"],
-  ["Subject", "subject"], ["Remarks", "remarks"],
-  ["Review Date", null], ["Review Remarks", null],
+  ["Computer No.", "computerNumber"],
+  ["Main Category", "category"],
+  ["Previous Reference", "previousReferences"],
+  ["Opening Date", "openingDate"],
+  ["Subject", "subject"],
+  ["Remarks", "remarks"],
+  ["Review Date", null],
+  ["Review Remarks", null],
 ];
 const detailsRight = [
-  ["File No.", "fileNumber"], ["Sub Category", "subCategory"],
-  ["Later Reference", "laterReferences"], ["Read On", "readOn"],
+  ["File No.", "fileNumber"],
+  ["Sub Category", "subCategory"],
+  ["Later Reference", "laterReferences"],
+  ["Read On", "readOn"],
 ];
-const historyHeads = ["Comp. No.", "File No.", "Subject", "Created By", "Created On", "Currently With", "Action"];
+const historyHeads = [
+  "Comp. No.",
+  "File No.",
+  "Subject",
+  "Created By",
+  "Created On",
+  "Currently With",
+  "Action",
+];
 const pickerHeads = ["Computer No.", "File No.", "Subject", "Created On", "Action"];
 
-const emptyForm = {
-  fileNumber: "", subject: "", remarks: "", previousReferences: "", laterReferences: "",
-  category: "", categoryCode: "", subCategory: "", subCategoryCode: "", language: "", languageCode: "",
-};
-
-const pad = (n) => String(n).padStart(2, "0");                                  
-const formatDateTime = (v) => {
-  if (!v) return "";
-  let d;
-  if (Array.isArray(v)) {
-    const [y, mo, da, h = 0, mi = 0, s = 0] = v;
-    d = new Date(y, mo - 1, da, h, mi, s);
-  } else if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)) {
-    d = new Date(v);
-  } else {
-    return String(v);
-  }
-  if (Number.isNaN(d.getTime())) return String(v);
-  const h12 = d.getHours() % 12 || 12;
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(h12)}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${d.getHours() >= 12 ? "PM" : "AM"}`;
-};  
-const displayFileNo = (o) =>
-  o?.documentId ?? o?.documentNumber ?? o?.fileNumber ?? ""; 
-const historyFileNo = (h, parentNo) => {
-  const suffix = String(h?.fileNumber ?? "").match(/_(?:part|vol)_\d+$/i)?.[0];
-  return parentNo && suffix ? `${parentNo}${suffix}` : (h?.fileNumber ?? "");
-};
 const Required = () => <span className="part-file-required"> *</span>;
 
 const DetailList = ({ rows, details }) => (
@@ -64,179 +58,156 @@ const DetailList = ({ rows, details }) => (
     {rows.map(([label, key]) => (
       <div className="part-file-detail-row" key={label}>
         <div className="part-file-detail-label">{label}</div>
-        <div className="part-file-detail-value">{(key && details[key]) || "—"}</div>
+        <div className="part-file-detail-value">
+          {(key && details[key]) || "—"}
+        </div>
       </div>
     ))}
   </div>
 );
 
 /* ---------- Choose File dialog ---------- */
-const PartFilePickerDialog = ({ open, onClose, onSelect, busy, error, onError }) => {
-  const [rows, setRows] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
-  const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  // debounce search (JSP used searchDelay: 300)
-  useEffect(() => {
-    const t = setTimeout(() => { setQuery(search); setPage(0); }, 300);
-    return () => clearTimeout(t);
-  }, [search]);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await getPartFileCandidates({
-        start: page * pageSize, length: pageSize, draw: 1, search: query,
-      });
-      setRows(data.data || []);
-      setTotal(data.recordsFiltered ?? data.recordsTotal ?? 0);
-      onError("");
-    } catch (err) {
-      setRows([]); setTotal(0); onError(errorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  }, [page, pageSize, query, onError]);
-
-  useEffect(() => { if (open) load(); }, [open, load]);
-
+const PartFilePickerDialog = ({
+  open,
+  error,
+  rows,
+  total,
+  page,
+  pageSize,
+  search,
+  loading,
+  busy,
+  onSearchChange,
+  onPageChange,
+  onPageSizeChange,
+  onSelect,
+  onClose,
+}) => {
+  const { t } = useAppTranslation();
+  const tl = useTableLabel();
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
-      <DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        Choose File
-        <IconButton onClick={onClose} aria-label="Close"><CloseIcon /></IconButton>
-      </DialogTitle>
-      <DialogContent dividers>
-        {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
-        <div className="part-file-search">
-          <label htmlFor="part-file-picker-search">Search:</label>
-          <input id="part-file-picker-search" className="part-file-control" value={search}
-            onChange={(e) => setSearch(e.target.value)} />
-        </div>
-        <TableContainer>
-          <Table size="small" className="part-file-table">
-            <TableHead>
-              <TableRow>
-                {pickerHeads.map((h) => <TableCell key={h} className="part-file-th">{h}</TableCell>)}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {rows.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={5}>{loading ? "Processing..." : "No Records Found"}</TableCell>
-                </TableRow>
-              )}
-              {rows.map((r) => (
-                <TableRow key={r.encryptedDocumentId} hover>
-                  <TableCell>{r.computerNumber}</TableCell>
-                  <TableCell>{displayFileNo(r)}</TableCell>
-                  <TableCell>{r.subject}</TableCell>
-                  <TableCell>{r.createdOn}</TableCell>
-                  <TableCell>
-                    <Button size="small" variant="contained" disabled={busy}
-                      onClick={() => onSelect(r.encryptedDocumentId, displayFileNo(r))}>
-                      Select
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        <TablePagination
-          component="div" count={total} page={page} rowsPerPage={pageSize}
-          rowsPerPageOptions={[10, 20, 50, 100]}
-          onPageChange={(_, p) => setPage(p)}
-          onRowsPerPageChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}
+  <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
+    <DialogTitle
+      sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
+    >
+      Choose File
+      <IconButton onClick={onClose} aria-label={t("ui.close")}>
+        <CloseIcon />
+      </IconButton>
+    </DialogTitle>
+    <DialogContent dividers>
+      {error && (
+        <Alert severity="error" sx={{ mb: 1 }}>
+          {error}
+        </Alert>
+      )}
+      <div className="part-file-search">
+        <label htmlFor="part-file-picker-search">{t("efile.btn.search")}</label>
+        <input
+          id="part-file-picker-search"
+          className="part-file-control"
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
         />
-      </DialogContent>
-    </Dialog>
+      </div>
+      <TableContainer>
+        <Table size="small" className="part-file-table">
+          <TableHead>
+            <TableRow>
+              {pickerHeads.map((h) => (
+                <TableCell key={h} className="part-file-th">
+                  {tl(h)}
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {rows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={5}>
+                  {loading ? HINTS.COMMON.PROCESSING : HINTS.COMMON.NO_RECORDS_FOUND}
+                </TableCell>
+              </TableRow>
+            )}
+            {rows.map((r) => (
+              <TableRow key={r.id} hover>
+                <TableCell>{r.computerNumber}</TableCell>
+                <TableCell>{r.fileNo}</TableCell>
+                <TableCell>{r.subject}</TableCell>
+                <TableCell>{r.createdOn}</TableCell>
+                <TableCell>
+                  <Button
+                    size="small"
+                    variant="contained"
+                    disabled={busy}
+                    onClick={() => onSelect(r)}
+                  >
+                    Select
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      <TablePagination
+        component="div"
+        count={total}
+        page={page}
+        rowsPerPage={pageSize}
+        rowsPerPageOptions={[10, 20, 50, 100]}
+        onPageChange={(_, p) => onPageChange(p)}
+        onRowsPerPageChange={(e) => onPageSizeChange(e.target.value)}
+      />
+    </DialogContent>
+  </Dialog>
   );
 };
 
 /* ---------- Page ---------- */
 const FilesPart = () => {
-  const [selectedFileId, setSelectedFileId] = useState(null);
-  const [selectedFileNo, setSelectedFileNo] = useState("");
-  const [details, setDetails] = useState({});
-  const [history, setHistory] = useState([]);
-  const [histPage, setHistPage] = useState(0);
-  const [histSize, setHistSize] = useState(10);
-  const [form, setForm] = useState(emptyForm);
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [pickerError, setPickerError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState(null); // { type, text }
-
-  const setField = (name) => (e) => setForm((f) => ({ ...f, [name]: e.target.value }));
-
-  const loadFile = async (fileId, fileNo = selectedFileNo) => { 
-    setBusy(true);
-    try {
-      const data = await getPartFileDetails(fileId);
-      console.log("history row:", data.history?.[0]);
-      const file = data.file;
-      const meta = data.fileMetaDataView;
-      setSelectedFileId(fileId);
-      setSelectedFileNo(fileNo);
-      setDetails({
-        computerNumber: file.computerNumber, fileNumber: fileNo || displayFileNo(file),
-        category: meta.category, subCategory: meta.subCategory,
-        previousReferences: meta.previousReferences, laterReferences: meta.laterReferences,
-        openingDate: formatDateTime(file.openingDate), readOn: formatDateTime(data.readOn),   
-        subject: meta.subject, remarks: meta.remarks,
-      });
-      setForm({
-        fileNumber: fileNo || displayFileNo(file), subject: meta.subject || "", remarks: meta.remarks || "",
-        previousReferences: meta.previousReferences || "", laterReferences: meta.laterReferences || "",
-        category: meta.category || "", categoryCode: meta.categoryCode || "",
-        subCategory: meta.subCategory || "", subCategoryCode: meta.subCategoryCode || "",
-        language: meta.language || "", languageCode: file.fileMetadataVO?.language || "",
-      });
-      setHistory(data.history || []);
-      setHistPage(0);
-      setPickerOpen(false);
-    } catch (err) {
-      const text = errorMessage(err);
-      setMessage({ type: "error", text });
-      setPickerError(text);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!selectedFileId || !form.subject.trim()) return;
-    setBusy(true);
-    try {
-      await createPart({
-        file: { partOf: selectedFileId },
-        fileMetaData: { subject: form.subject.trim(), remarks: form.remarks },
-      });
-      setMessage({ type: "success", text: "Part file created successfully." });
-      await loadFile(selectedFileId);
-    } catch (err) {
-      setMessage({ type: "error", text: errorMessage(err) });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const hasFile = Boolean(selectedFileId);
-  const pagedHistory = history.slice(histPage * histSize, histPage * histSize + histSize);
+  const tl = useTableLabel();
+  const { t } = useAppTranslation();
+  const {
+    form,
+    details,
+    pagedHistory,
+    historyCount,
+    histPage,
+    histSize,
+    hasFile,
+    busy,
+    message,
+    pickerOpen,
+    pickerError,
+    pickerRows,
+    pickerTotal,
+    pickerPage,
+    pickerSize,
+    pickerSearch,
+    pickerLoading,
+    setMessage,
+    setHistPage,
+    setPickerPage,
+    setPickerSearch,
+    setField,
+    handleSubmit,
+    openPicker,
+    closePicker,
+    handleSelectFile,
+    changePickerSize,
+    changeHistSize,
+  } = usePartFile();
 
   return (
     <div className="part-file-page">
-      {/* Toolbar / breadcrumb */}
       <div className="part-file-toolbar">
-        <div className="part-file-app-icon"><FolderCopyOutlinedIcon /></div>
+        <div className="part-file-app-icon">
+          <FolderCopyOutlinedIcon />
+        </div>
         <span className="part-file-breadcrumb">
-          eFile<span className="sep">/</span><span className="section">Part File</span>
+          {t("efile.breadcrumb.efile")}<span className="sep">/</span>
+          <span className="section">{t("ui.part_file")}</span>
         </span>
       </div>
 
@@ -247,7 +218,6 @@ const FilesPart = () => {
       )}
 
       <div className="part-file-layout">
-        {/* LEFT: File details + Part history */}
         <div className="part-file-panel">
           <div className="part-file-card-header">
             <DescriptionOutlinedIcon fontSize="small" /> File Details
@@ -258,28 +228,36 @@ const FilesPart = () => {
               <DetailList rows={detailsRight} details={details} />
             </div>
 
-            <div className="part-file-history-title">Part History</div>
+            <div className="part-file-history-title">{t("ui.part_history")}</div>
             <TableContainer>
               <Table size="small" className="part-file-table">
                 <TableHead>
                   <TableRow>
-                    {historyHeads.map((h) => <TableCell key={h} className="part-file-th">{h}</TableCell>)}
+                    {historyHeads.map((h) => (
+                      <TableCell key={h} className="part-file-th">
+                        {tl(h)}
+                      </TableCell>
+                    ))}
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   {pagedHistory.length === 0 && (
-                    <TableRow><TableCell colSpan={7}>No Records Found</TableCell></TableRow>
+                    <TableRow>
+                      <TableCell colSpan={7}>{t("ui.no_records_found")}</TableCell>
+                    </TableRow>
                   )}
                   {pagedHistory.map((h) => (
-                    <TableRow key={h.encryptedDocumentId} hover>
+                    <TableRow key={h.id} hover>
                       <TableCell>{h.computerNumber}</TableCell>
-                      <TableCell>{historyFileNo(h, selectedFileNo)}</TableCell>
+                      <TableCell>{h.fileNo}</TableCell>
                       <TableCell>{h.subject}</TableCell>
                       <TableCell>{h.createdBy}</TableCell>
                       <TableCell>{h.createdOn}</TableCell>
                       <TableCell>{h.currentlyWith}</TableCell>
                       <TableCell>
-                        <Link to={`/files/view/${encodeURIComponent(h.encryptedDocumentId)}`}>View</Link>
+                        <Link to={`/files/view/${encodeURIComponent(h.encryptedDocumentId)}`}>
+                          View
+                        </Link>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -287,93 +265,174 @@ const FilesPart = () => {
               </Table>
             </TableContainer>
             <TablePagination
-              component="div" count={history.length} page={histPage} rowsPerPage={histSize}
+              component="div"
+              count={historyCount}
+              page={histPage}
+              rowsPerPage={histSize}
               rowsPerPageOptions={[10, 20, 50, 100]}
               onPageChange={(_, p) => setHistPage(p)}
-              onRowsPerPageChange={(e) => { setHistSize(Number(e.target.value)); setHistPage(0); }}
+              onRowsPerPageChange={(e) => changeHistSize(e.target.value)}
             />
           </div>
         </div>
 
-        {/* RIGHT: cover form */}
         <div className="part-file-cover">
           <div className="part-file-cover-head">
-            <h5>GOVERNMENT OF INDIA</h5>
-            <p>CRPF</p>
-            <p>CRPF-DIRECTORATE</p>
+            <h5>{t("app.header.govt")}</h5>
+            <p>{t("app.label.crpf")}</p>
+            <p>{t("ui.crpf_directorate")}</p>
           </div>
-          <div className="part-file-cover-meta"><span>Nature – Electronic</span><span>Type – SFS</span></div>
+          <div className="part-file-cover-meta">
+            <span>{t("ui.nature_electronic")}</span>
+            <span>{t("ui.type_sfs")}</span>
+          </div>
 
           <form onSubmit={handleSubmit}>
             <div className="part-file-filebox">
-              <label className="part-file-label" htmlFor="part-file-number">File No.<Required /></label>
+              <label className="part-file-label" htmlFor="part-file-number">
+                {t("efile.table.fileno")}
+                <Required />
+              </label>
               <div className="part-file-input-group">
-                <input id="part-file-number" className="part-file-control" disabled readOnly
-                  placeholder="Choose a file" value={form.fileNumber} />
-                <button type="button" className="part-file-btn" disabled={busy}
-                  onClick={() => { setPickerError(""); setPickerOpen(true); }}>
+                <input
+                  id="part-file-number"
+                  className="part-file-control"
+                  disabled
+                  readOnly
+                  placeholder={t("ui.choose_a_file")}
+                  value={form.fileNumber}
+                />
+                <button
+                  type="button"
+                  className="part-file-btn"
+                  disabled={busy}
+                  onClick={openPicker}
+                >
                   Choose File
                 </button>
               </div>
             </div>
 
             <fieldset className="part-file-fieldset">
-              <legend>Subject</legend>
+              <legend>{t("ui.subject")}</legend>
               <div className="part-file-field">
-                <label className="part-file-label" htmlFor="part-file-subject">Description<Required /></label>
-                <textarea id="part-file-subject" className="part-file-control" rows={2} required
-                  disabled={!hasFile} value={form.subject} onChange={setField("subject")} />
+                <label className="part-file-label" htmlFor="part-file-subject">
+                  Description
+                  <Required />
+                </label>
+                <textarea
+                  id="part-file-subject"
+                  className="part-file-control"
+                  rows={2}
+                  required
+                  disabled={!hasFile}
+                  value={form.subject}
+                  onChange={setField("subject")}
+                />
               </div>
               <div className="part-file-row2 last">
                 <div>
-                  <label className="part-file-label" htmlFor="part-file-category">Main Category</label>
-                  <select id="part-file-category" className="part-file-control" disabled value={form.categoryCode}>
+                  <label className="part-file-label" htmlFor="part-file-category">
+                    {t("receipt.field.maincategory")}
+                  </label>
+                  <select
+                    id="part-file-category"
+                    className="part-file-control"
+                    disabled
+                    value={form.categoryCode}
+                  >
                     <option value="">--Select--</option>
-                    {form.categoryCode && <option value={form.categoryCode}>{form.category}</option>}
+                    {form.categoryCode && (
+                      <option value={form.categoryCode}>{form.category}</option>
+                    )}
                   </select>
                 </div>
                 <div>
-                  <label className="part-file-label" htmlFor="part-file-subcategory">Sub Category</label>
-                  <select id="part-file-subcategory" className="part-file-control" disabled value={form.subCategoryCode}>
+                  <label className="part-file-label" htmlFor="part-file-subcategory">
+                    {t("receipt.field.subcategory")}
+                  </label>
+                  <select
+                    id="part-file-subcategory"
+                    className="part-file-control"
+                    disabled
+                    value={form.subCategoryCode}
+                  >
                     <option value="">--Select--</option>
-                    {form.subCategoryCode && <option value={form.subCategoryCode}>{form.subCategory}</option>}
+                    {form.subCategoryCode && (
+                      <option value={form.subCategoryCode}>{form.subCategory}</option>
+                    )}
                   </select>
                 </div>
               </div>
             </fieldset>
 
             <fieldset className="part-file-fieldset">
-              <legend>Other Details</legend>
+              <legend>{t("ui.other_details")}</legend>
               <div className="part-file-field">
-                <label className="part-file-label" htmlFor="part-file-remarks">Remarks</label>
-                <textarea id="part-file-remarks" className="part-file-control" rows={2}
-                  disabled={!hasFile} value={form.remarks} onChange={setField("remarks")} />
+                <label className="part-file-label" htmlFor="part-file-remarks">
+                  Remarks
+                </label>
+                <textarea
+                  id="part-file-remarks"
+                  className="part-file-control"
+                  rows={2}
+                  disabled={!hasFile}
+                  value={form.remarks}
+                  onChange={setField("remarks")}
+                />
               </div>
               <div className="part-file-row2">
                 <div>
-                  <label className="part-file-label" htmlFor="part-file-prev">Previous References</label>
-                  <input id="part-file-prev" className="part-file-control" disabled readOnly
-                    value={form.previousReferences} />
+                  <label className="part-file-label" htmlFor="part-file-prev">
+                    {t("efile.label.previousreferences")}
+                  </label>
+                  <input
+                    id="part-file-prev"
+                    className="part-file-control"
+                    disabled
+                    readOnly
+                    value={form.previousReferences}
+                  />
                 </div>
                 <div>
-                  <label className="part-file-label" htmlFor="part-file-later">Later References</label>
-                  <input id="part-file-later" className="part-file-control" disabled readOnly
-                    value={form.laterReferences} />
+                  <label className="part-file-label" htmlFor="part-file-later">
+                    {t("efile.label.laterreferences")}
+                  </label>
+                  <input
+                    id="part-file-later"
+                    className="part-file-control"
+                    disabled
+                    readOnly
+                    value={form.laterReferences}
+                  />
                 </div>
               </div>
               <div className="part-file-row2 last">
                 <div>
-                  <label className="part-file-label" htmlFor="part-file-language">Language</label>
-                  <select id="part-file-language" className="part-file-control" disabled value={form.languageCode}>
+                  <label className="part-file-label" htmlFor="part-file-language">
+                    {t("receipt.field.language")}
+                  </label>
+                  <select
+                    id="part-file-language"
+                    className="part-file-control"
+                    disabled
+                    value={form.languageCode}
+                  >
                     <option value="">--Select--</option>
-                    {form.languageCode && <option value={form.languageCode}>{form.language}</option>}
+                    {form.languageCode && (
+                      <option value={form.languageCode}>{form.language}</option>
+                    )}
                   </select>
                 </div>
               </div>
             </fieldset>
 
             <div className="part-file-center">
-              <button type="submit" className="part-file-btn" disabled={!hasFile || busy}>
+              <button
+                type="submit"
+                className="part-file-btn"
+                disabled={!hasFile || busy}
+              >
                 Create Part <ArrowRightIcon fontSize="small" />
               </button>
             </div>
@@ -382,8 +441,20 @@ const FilesPart = () => {
       </div>
 
       <PartFilePickerDialog
-        open={pickerOpen} onClose={() => setPickerOpen(false)} onSelect={loadFile}
-        busy={busy} error={pickerError} onError={setPickerError}
+        open={pickerOpen}
+        error={pickerError}
+        rows={pickerRows}
+        total={pickerTotal}
+        page={pickerPage}
+        pageSize={pickerSize}
+        search={pickerSearch}
+        loading={pickerLoading}
+        busy={busy}
+        onSearchChange={setPickerSearch}
+        onPageChange={setPickerPage}
+        onPageSizeChange={changePickerSize}
+        onSelect={handleSelectFile}
+        onClose={closePicker}
       />
     </div>
   );

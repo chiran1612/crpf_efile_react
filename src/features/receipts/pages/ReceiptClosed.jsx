@@ -1,5 +1,7 @@
+import { useAppTranslation, useTableLabel } from "../../../hooks/useAppTranslation";
 // 1211 START
 import { useState } from "react";
+import { HINTS } from "../../../constants/messages";
 import { useNavigate } from "react-router-dom";
 import { Alert, Box, Button, Checkbox, CircularProgress, IconButton, InputAdornment, TextField, Tooltip, Typography } from "@mui/material";
 // 1211 END
@@ -31,10 +33,10 @@ const columns = [
   "Document No.",
   "Receipt No.",
   "Subject",
-  "Priority",
+  // "Priority",
   "Closed By",
   "Closed On",
-  "Closed Reason",
+  // "Closed Reason",
   "Remarks",
 ];
 
@@ -42,6 +44,8 @@ const columns = [
    COMPONENT
 ===================================================== */
 const ReceiptClosed = () => {
+  const { t } = useAppTranslation();
+  const tl = useTableLabel();
   const navigate = useNavigate();
 
   /* =====================================================
@@ -130,15 +134,15 @@ const ReceiptClosed = () => {
         <Box sx={styles.headingLeft}>
           <DescriptionOutlinedIcon sx={styles.headerIcon} />
           <Box sx={styles.headingText}>
-            <Typography sx={styles.crumb}>eReceipt / Closed</Typography>
-            <Typography sx={styles.title}>Closed Receipts</Typography>
+            <Typography sx={styles.crumb}>{t("ui.ereceipt_closed")}</Typography>
+            <Typography sx={styles.title}>{t("ui.closed_receipts")}</Typography>
           </Box>
         </Box>
         <Box sx={styles.spacer} />
 
         {/* SEARCH */}
 
-        <TextField size="small" value={search} placeholder="Search in table" onChange={handleSearchChange} sx={styles.search} slotProps={{
+        <TextField size="small" value={search} placeholder={t("ui.search_in_table")} onChange={handleSearchChange} sx={styles.search} slotProps={{
           input: {
             endAdornment: (<InputAdornment position="end">
               <SearchIcon fontSize="small" />
@@ -149,8 +153,8 @@ const ReceiptClosed = () => {
         {/* 1211 START */}
         {/* REFRESH */}
 
-        <Tooltip title="Refresh and clear filters">
-          <IconButton size="small" onClick={handleRefresh} sx={styles.iconButton} aria-label="Refresh Closed Receipts">
+        <Tooltip title={t("ui.refresh_and_clear_filters")}>
+          <IconButton size="small" onClick={handleRefresh} sx={styles.iconButton} aria-label={t("ui.refresh_closed_receipts")}>
             <RefreshRoundedIcon fontSize="small" />
           </IconButton>
         </Tooltip>
@@ -158,7 +162,7 @@ const ReceiptClosed = () => {
 
         {/* FILTER */}
 
-        <Tooltip title="Filter Closed Receipt">
+        <Tooltip title={t("ui.filter_closed_receipt")}>
           <IconButton size="small" onClick={() => setFilterOpen(true)} sx={hasActiveFilters
             ? styles.activeFilterButton
             : styles.iconButton}>
@@ -174,7 +178,7 @@ const ReceiptClosed = () => {
           {isLoading ? (
             <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
               <CircularProgress size={14} />
-              <Typography component="span" sx={styles.recordCount}>Loading closed receipts...</Typography>
+              <Typography component="span" sx={styles.recordCount}>{t("ui.loading_closed_receipts")}</Typography>
             </Box>
           ) : (
             <Typography component="span" sx={styles.recordCount}>{totalRecords} record(s) found</Typography>
@@ -204,7 +208,7 @@ const ReceiptClosed = () => {
           severity="error"
           action={
             <Button color="inherit" size="small" onClick={reload}>
-              Retry
+              {t("efile.note.pagination.retry")}
             </Button>
           }
           sx={{ mx: 1.7, mt: 1 }}
@@ -217,12 +221,10 @@ const ReceiptClosed = () => {
       {/* =================================================
             TABLE / GRID
         ================================================== */}
-
       {viewMode ===
         "table" ? (<Box sx={styles.tableContainer}>
           <Box component="table" sx={styles.table}>
             {/* TABLE HEADER */}
-
             <Box component="thead">
               <Box component="tr">
                 <Box component="th" sx={styles.checkboxHeader}>
@@ -230,72 +232,50 @@ const ReceiptClosed = () => {
                 </Box>
 
                 {columns.map((column) => (<Box key={column} component="th" sx={styles.tableHeader}>
-                  {column}
+                  {tl(column)}
                 </Box>))}
               </Box>
             </Box>
-
             {/* TABLE BODY */}
-
             {/* 1211 START */}
             <Box component="tbody">
               {isLoading && paginatedData.length === 0 ? (<Box component="tr">
                 <Box component="td" colSpan={10} sx={styles.emptyCell}>
-                  Loading closed receipts...
+                  {t("ui.loading_closed_receipts")}
                 </Box>
               </Box>) : paginatedData.length ===
                 0 ? (<Box component="tr">
                   <Box component="td" colSpan={10} sx={styles.emptyCell}>
-                    No closed receipts
-                    found.
+                    {HINTS.RECEIPT.CLOSED_EMPTY}
                   </Box>
                 </Box>) : (paginatedData.map((row) => (<Box component="tr" key={row.id} sx={styles.row(selectedIds.includes(row.id))}>
                   {/* CHECKBOX */}
-
                   <Box component="td" sx={styles.checkboxCell}>
                     <Checkbox size="small" checked={selectedIds.includes(row.id)} onChange={() => toggleRow(row.id)} />
                   </Box>
-
                   {/* COMP NO */}
-
                   <TableCell value={row.compNo} />
-
                   {/* DOCUMENT NO */}
-
                   <TableCell value={row.documentNo} />
-
                   {/* RECEIPT NO */}
-
                   <Box component="td" onClick={() => handleViewReceipt(row)} sx={styles.receiptNo}>
                     {row.receiptNo}
                   </Box>
-
                   {/* SUBJECT */}
-
                   <TableCell value={row.subject} />
-
                   {/* PRIORITY */}
-
-                  <Box component="td" sx={styles.cell}>
+                  {/* <Box component="td" sx={styles.cell}>
                     <Box component="span" sx={styles.priority(row.priority)}>
                       {row.priority || "—"}
                     </Box>
-                  </Box>
-
+                  </Box> */}
                   {/* CLOSED BY */}
-
                   <TableCell value={row.closedBy} />
-
                   {/* CLOSED ON */}
-
                   <TableCell value={row.closedOn} />
-
                   {/* CLOSED REASON */}
-
-                  <TableCell value={row.closedReason} />
-
+                  {/* <TableCell value={row.closedReason} /> */}
                   {/* REMARKS */}
-
                   <TableCell value={row.remarks} />
                 </Box>)))}
             </Box>
@@ -308,11 +288,10 @@ const ReceiptClosed = () => {
         /* 1211 START */
         <Box sx={styles.gridContainer}>
           {isLoading && paginatedData.length === 0 ? (<Typography sx={styles.emptyCell}>
-            Loading closed receipts...
+            {t("ui.loading_closed_receipts")}
           </Typography>) : paginatedData.length ===
             0 ? (<Typography sx={styles.emptyCell}>
-              No closed receipts
-              found.
+              {HINTS.RECEIPT.CLOSED_EMPTY}
             </Typography>) : (<Box sx={styles.grid}>
               {paginatedData.map((receipt) => (<ReceiptClosedGridCard key={receipt.id} receipt={receipt} selected={selectedIds.includes(receipt.id)} onSelect={() => toggleRow(receipt.id)} onView={() => handleViewReceipt(receipt)} />))}
             </Box>)}

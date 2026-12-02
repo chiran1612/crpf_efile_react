@@ -1,5 +1,7 @@
+import { useAppTranslation, useTableLabel } from "../../../hooks/useAppTranslation";
 // 1011 START
 import { useMemo, useState } from "react";
+import { HINTS } from "../../../constants/messages";
 import {Alert,Box,Button,Checkbox,CircularProgress,IconButton,InputAdornment,TextField,Tooltip,Typography,} from "@mui/material";
 // 1011 END
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
@@ -32,15 +34,15 @@ const columns = [
   "Document No.",
   "Receipt No.",
   "Subject",
-  "Sender",
-  "Sent by",
-  "Sent On",
-  "Read On",
-  "Due On",
+  "Name",
+  "Create By",
+  "Create On",
   "Remarks",
 ];
 /* COMPONENT */
 const ReceiptCreated = () => {
+  const { t } = useAppTranslation();
+  const tl = useTableLabel();
   /* LOCAL UI STATE */
   // 1011 START
   const [search, setSearch] = useState("");
@@ -148,14 +150,14 @@ const ReceiptCreated = () => {
         <Box sx={styles.headingLeft}>
           <DescriptionOutlinedIcon sx={styles.headerIcon} />
           <Box sx={styles.headingText}>
-            <Typography sx={styles.crumb}>eReceipt / Created</Typography>
-            <Typography sx={styles.title}>Created Receipts</Typography>
+            <Typography sx={styles.crumb}>{t("ui.ereceipt_created")}</Typography>
+            <Typography sx={styles.title}>{t("ui.created_receipts")}</Typography>
           </Box>
         </Box>
         <Box sx={styles.spacer} />
 
         {/* SEARCH */}
-        <TextField size="small" value={search} placeholder="Search by Subject" onChange={handleSearchChange} sx={styles.search} slotProps={{
+        <TextField size="small" value={search} placeholder={t("ui.search_by_subject")} onChange={handleSearchChange} sx={styles.search} slotProps={{
           input: {
             endAdornment: (<InputAdornment position="end">
               <SearchIcon fontSize="small" />
@@ -164,21 +166,21 @@ const ReceiptCreated = () => {
         }} />
         {/* 1011 START */}
         {/* REFRESH */}
-        <Tooltip title="Refresh and clear filters">
-          <IconButton size="small" onClick={handleRefresh} sx={styles.filterButton(false)} aria-label="Refresh Created Receipts">
+        <Tooltip title={t("ui.refresh_and_clear_filters")}>
+          <IconButton size="small" onClick={handleRefresh} sx={styles.filterButton(false)} aria-label={t("ui.refresh_created_receipts")}>
             <RefreshRoundedIcon fontSize="small" />
           </IconButton>
         </Tooltip>
         {/* 1011 END */}
         {/* FILTER */}
-        <Tooltip title="Filter">
+        <Tooltip title={t("ui.filter")}>
           <IconButton size="small" onClick={() => setFilterOpen(true)} sx={styles.filterButton(hasActiveFilters)}>
             <FilterAltOutlinedIcon fontSize="small" />
           </IconButton>
         </Tooltip>
         {/* PUT IN FILE */}
         <Button size="small" variant="outlined" startIcon={<AttachFileOutlinedIcon />} onClick={actions.handlePutInFile} sx={styles.actionButton}>
-          Put in File
+          {t("receipt.toolbar.putinfile")}
         </Button>
         {/* SEND */}
         <Button size="small" variant="outlined" color="success" startIcon={<SendOutlinedIcon />} onClick={actions.handleSend} sx={styles.actionButton}>
@@ -187,7 +189,7 @@ const ReceiptCreated = () => {
         {/* CLOSED */}
         {/* 1011 START */}
         <Button size="small" variant="outlined" color="error" disabled={actions.isClosing} startIcon={<CancelOutlinedIcon />} onClick={actions.handleOpenClosed} sx={styles.actionButton}>
-          Closed
+          {t("closed")}
         </Button>
         {/* 1011 END */}
       </Box>
@@ -197,7 +199,7 @@ const ReceiptCreated = () => {
           {isLoading ? (
             <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
               <CircularProgress size={14} />
-              <Typography component="span" sx={styles.recordCount}>Loading created receipts...</Typography>
+              <Typography component="span" sx={styles.recordCount}>{t("ui.loading_created_receipts")}</Typography>
             </Box>
           ) : (
             <Typography component="span" sx={styles.recordCount}>{totalRecords} record(s) found</Typography>
@@ -220,7 +222,7 @@ const ReceiptCreated = () => {
           severity="error"
           action={
             <Button color="inherit" size="small" onClick={reload}>
-              Retry
+              {t("efile.note.pagination.retry")}
             </Button>
           }
           sx={{ mx: 1.7, mt: 1 }}
@@ -244,7 +246,7 @@ const ReceiptCreated = () => {
                   <Checkbox size="small" checked={allSelected} onChange={handleToggleAll} sx={styles.headerCheckbox} />
                 </Box>
                 {columns.map((column) => (<Box key={column} component="th" sx={styles.tableHeader}>
-                  {column}
+                  {tl(column)}
                 </Box>))}
               </Box>
             </Box>
@@ -253,11 +255,11 @@ const ReceiptCreated = () => {
             <Box component="tbody">
               {isLoading && paginatedData.length === 0 ? (<Box component="tr">
                 <Box component="td" colSpan={11} sx={styles.emptyCell}>
-                  Loading created receipts...
+                  {t("ui.loading_created_receipts")}
                 </Box>
               </Box>) : paginatedData.length === 0 ? (<Box component="tr">
                   <Box component="td" colSpan={11} sx={styles.emptyCell}>
-                    No data available in table
+                    {HINTS.COMMON.NO_DATA_IN_TABLE}
                   </Box>
                 </Box>) : (paginatedData.map((row) => (<Box component="tr" key={row.id} sx={styles.row(selectedIds.includes(row.id))}>
                   {/* CHECKBOX */}
@@ -276,14 +278,10 @@ const ReceiptCreated = () => {
                   <TableCell value={row.subject} />
                   {/* SENDER */}
                   <TableCell value={row.sender} />
-                  {/* SENT BY */}
-                  <TableCell value={row.sentBy} />
-                  {/* SENT ON */}
-                  <TableCell value={row.sentOn} />
-                  {/* READ ON */}
-                  <TableCell value={row.readOn} />
-                  {/* DUE ON */}
-                  <TableCell value={row.dueOn} />
+                  {/* Create BY */}
+                  <TableCell value={row.createdBy} />
+                  {/* Create ON */}
+                  <TableCell value={row.createdOn} />
                   {/* REMARKS */}
                   <TableCell value={row.remarks} />
                 </Box>)))}
@@ -295,9 +293,9 @@ const ReceiptCreated = () => {
         /* 1011 START */
         <Box sx={styles.gridContainer}>
           {isLoading && paginatedData.length === 0 ? (<Typography sx={styles.emptyCell}>
-            Loading created receipts...
+            {t("ui.loading_created_receipts")}
           </Typography>) : paginatedData.length === 0 ? (<Typography sx={styles.emptyCell}>
-              No data available
+              {HINTS.COMMON.NO_DATA}
             </Typography>) : (<Box sx={styles.grid}>
               {paginatedData.map((receipt) => (<ReceiptGridCard key={receipt.id} receipt={receipt} selected={selectedIds.includes(receipt.id)} onSelect={() => handleToggleRow(receipt.id)} onView={() => handleViewReceipt(receipt)} />))}
             </Box>)}

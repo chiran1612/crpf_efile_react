@@ -1,3 +1,4 @@
+import { ERRORS } from "../../../constants/messages";
 const LINKS_KEY = "selo-file-receipt-attachments-v1";
 const DB_NAME = "selo-receipt-attachment-files-v1";
 const DB_STORE = "blobs";
@@ -40,7 +41,7 @@ export function appendFileReceiptLinks(targets, links) {
 function database() {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
-      reject(new Error("File storage is not supported in this browser."));
+      reject(new Error(ERRORS.STORAGE.NOT_SUPPORTED));
       return;
     }
     const request = indexedDB.open(DB_NAME, 1);
@@ -49,7 +50,7 @@ function database() {
       if (!db.objectStoreNames.contains(DB_STORE))
         db.createObjectStore(DB_STORE);
     };
-    request.onerror = () => reject(request.error ?? new Error("Unable to open file storage."));
+    request.onerror = () => reject(request.error ?? new Error(ERRORS.STORAGE.OPEN_FAILED));
     request.onsuccess = () => resolve(request.result);
   });
 }
@@ -58,9 +59,9 @@ function blobAction(mode, callback) {
     const tx = db.transaction(DB_STORE, mode);
     const request = callback(tx.objectStore(DB_STORE));
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("File storage failed."));
+    request.onerror = () => reject(request.error ?? new Error(ERRORS.STORAGE.FAILED));
     tx.oncomplete = () => db.close();
-    tx.onabort = () => { db.close(); reject(tx.error ?? new Error("File storage aborted.")); };
+    tx.onabort = () => { db.close(); reject(tx.error ?? new Error(ERRORS.STORAGE.ABORTED)); };
   }));
 }
 export async function saveUploadedBlob(id, file) {

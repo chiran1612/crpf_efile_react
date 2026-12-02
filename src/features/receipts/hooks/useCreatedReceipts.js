@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ERRORS } from "../../../constants/messages";
 import { getUserContext, USER_CONTEXT_EVENT } from "../../../api/httpClient";
 import {
   extractApiErrorMessage,
@@ -72,7 +73,7 @@ const useCreatedReceipts = ({ currentPage, rowsPerPage, search, onContextChange 
           return;
         }
         if (response?.success === false) {
-          failWith(response?.message || "Failed to fetch created receipts.");
+          failWith(response?.message || ERRORS.RECEIPT.FETCH_CREATED_FAILED);
           return;
         }
         const normalized = normalizeCreatedReceiptsData(response);
@@ -88,7 +89,7 @@ const useCreatedReceipts = ({ currentPage, rowsPerPage, search, onContextChange 
         if (cancelled) {
           return;
         }
-        failWith(extractApiErrorMessage(error, "Unable to fetch created receipts from server."));
+        failWith(extractApiErrorMessage(error, ERRORS.RECEIPT.FETCH_CREATED_SERVER_ERROR));
       });
 
     return () => {

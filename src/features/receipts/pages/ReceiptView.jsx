@@ -1,5 +1,7 @@
+import { useAppTranslation } from "../../../hooks/useAppTranslation";
 // 1011 START
 import { useParams } from "react-router-dom";
+import { ERRORS } from "../../../constants/messages";
 import { Alert, Box, Button, CircularProgress, Typography } from "@mui/material";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
@@ -16,6 +18,7 @@ import { receiptViewStyles as styles } from "../styles/ReceiptView.styles";
 // 1011 END
 
 const ReceiptView = () => {
+  const { t } = useAppTranslation();
   const { id } = useParams();
 
   // 1011 START
@@ -37,11 +40,11 @@ const ReceiptView = () => {
     confirmClose,
   } = useReceiptView(id);
   // 1011 END
-
+  
   if (isLoading && !receipt) {
     return (<Box className="receipt-view-loading" data-page="receipt-view-loading" sx={{ ...styles.notFound, display: "flex", alignItems: "center", justifyContent: "center", gap: 1.5 }}>
       <CircularProgress size={22} />
-      <Typography>Loading receipt details...</Typography>
+      <Typography>{t("ui.loading_receipt_details")}</Typography>
     </Box>);
   }
 
@@ -51,14 +54,14 @@ const ReceiptView = () => {
         {apiError}
       </Alert>) : null}
       <Typography sx={{ mb: 2 }}>
-        {apiError ? `Unable to load receipt (${routeId}).` : "Receipt details not found."}
+        {apiError ? ERRORS.RECEIPT.LOAD_UNABLE_WITH_ID(routeId) : ERRORS.RECEIPT.NOT_FOUND}
       </Typography>
       <Box sx={{ display: "inline-flex", gap: 1 }}>
         <Button size="small" variant="outlined" onClick={goBack}>
-          Back
+          {t("efile.btn.back")}
         </Button>
         {routeId ? (<Button size="small" variant="contained" onClick={reload}>
-          Retry
+          {t("efile.note.pagination.retry")}
         </Button>) : null}
       </Box>
     </Box>);
@@ -71,7 +74,7 @@ const ReceiptView = () => {
       <DescriptionOutlinedIcon sx={styles.headerIcon} />
 
       <Typography sx={styles.title}>
-        eReceipt
+        {t("receipt.breadcrumb.ereceipt")}
       </Typography>
 
       <Typography color="text.secondary">
@@ -121,7 +124,7 @@ const ReceiptView = () => {
           </Box>
         </Box>
 
-        {receipt.pdfUrl ? (<Box component="iframe" title="Receipt PDF" src={`${receipt.pdfUrl}#toolbar=1&navpanes=1&view=FitH`} className="receipt-view-pdf-frame" data-component="receipt-pdf-frame" sx={styles.pdfFrame} />) : (<Box className="receipt-view-pdf-unavailable" data-component="receipt-pdf-unavailable" sx={{
+        {receipt.pdfUrl ? (<Box component="iframe" title={t("ui.receipt_pdf")} src={`${receipt.pdfUrl}#toolbar=1&navpanes=1&view=FitH`} className="receipt-view-pdf-frame" data-component="receipt-pdf-frame" sx={styles.pdfFrame} />) : (<Box className="receipt-view-pdf-unavailable" data-component="receipt-pdf-unavailable" sx={{
           flex: 1,
           minHeight: 400,
           display: "flex",
@@ -130,7 +133,7 @@ const ReceiptView = () => {
           bgcolor: "background.default",
           color: "text.secondary",
         }}>
-          PDF not available.
+          {ERRORS.RECEIPT.PDF_UNAVAILABLE}
         </Box>)}
       </Box>
 
@@ -153,40 +156,40 @@ const ReceiptView = () => {
 
         {/* DIARY DETAILS */}
 
-        <SectionHeader name="diary-details" title="Diary Details" icon={<EmailOutlinedIcon />} />
+        <SectionHeader name="diary-details" title={t("receipt.heading.diarydetails")} icon={<EmailOutlinedIcon />} />
 
         <Box className="receipt-view-diary-grid" data-section="diary-details" sx={styles.detailsGrid}>
-          <DetailItem name="letterRefNo" label="Letter Ref No" value={receipt.diaryDetails.letterRefNo} />
-          <DetailItem name="letterDate" label="Letter Date" value={receipt.diaryDetails.letterDate} />
-          <DetailItem name="diaryDate" label="Diary Date" value={receipt.diaryDetails.diaryDate} />
-          <DetailItem name="receivedDate" label="Received Date" value={receipt.diaryDetails.receivedDate} />
-          <DetailItem name="deliveryMode" label="Delivery Mode" value={receipt.diaryDetails.deliveryMode} />
-          <DetailItem name="modeNumber" label="Mode Number" value={receipt.diaryDetails.modeNumber} />
-          <DetailItem name="language" label="Language" value={receipt.diaryDetails.language} />
-          <DetailItem name="subject" label="Subject" value={receipt.diaryDetails.subject} />
+          <DetailItem name="letterRefNo" label={t("receipt.field.letterrefno")} value={receipt.diaryDetails.letterRefNo} />
+          <DetailItem name="letterDate" label={t("receipt.field.letterdate")} value={receipt.diaryDetails.letterDate} />
+          <DetailItem name="diaryDate" label={t("receipt.field.diarydate")} value={receipt.diaryDetails.diaryDate} />
+          <DetailItem name="receivedDate" label={t("receipt.field.receiveddate")} value={receipt.diaryDetails.receivedDate} />
+          <DetailItem name="deliveryMode" label={t("receipt.field.deliverymode")} value={receipt.diaryDetails.deliveryMode} />
+          <DetailItem name="modeNumber" label={t("receipt.field.modenumber")} value={receipt.diaryDetails.modeNumber} />
+          <DetailItem name="language" label={t("receipt.field.language")} value={receipt.diaryDetails.language} />
+          <DetailItem name="subject" label={t("ui.subject")} value={receipt.diaryDetails.subject} />
         </Box>
 
         {/* CONTACT DETAILS */}
 
-        <SectionHeader name="contact-details" title="Contact Details" icon={<ContactPageOutlinedIcon />} />
+        <SectionHeader name="contact-details" title={t("ui.contact_details")} icon={<ContactPageOutlinedIcon />} />
 
         <Box className="receipt-view-contact-grid" data-section="contact-details" sx={styles.detailsGrid}>
-          <DetailItem name="ministry" label="Ministry / Others" value={receipt.contactDetails.ministry} />
-          <DetailItem name="department" label="Department" value={receipt.contactDetails.department} />
-          <DetailItem name="organisation" label="Organisation" value={receipt.contactDetails.organisation} />
-          <DetailItem name="name" label="Name" value={receipt.contactDetails.name} />
-          <DetailItem name="designation" label="Designation" value={receipt.contactDetails.designation} />
-          <DetailItem name="address" label="Address" value={receipt.contactDetails.address} />
+          <DetailItem name="ministry" label={t("receipt.field.ministry")} value={receipt.contactDetails.ministry} />
+          <DetailItem name="department" label={t("receipt.field.department")} value={receipt.contactDetails.department} />
+          <DetailItem name="organisation" label={t("ui.organisation")} value={receipt.contactDetails.organisation} />
+          <DetailItem name="name" label={t("receipt.field.name")} value={receipt.contactDetails.name} />
+          <DetailItem name="designation" label={t("receipt.field.designation")} value={receipt.contactDetails.designation} />
+          <DetailItem name="address" label={t("receipt.field.address")} value={receipt.contactDetails.address} />
         </Box>
 
         {/* CATEGORY & REMARKS */}
 
-        <SectionHeader name="category-remarks" title="Category & Remarks" icon={<CategoryOutlinedIcon />} />
+        <SectionHeader name="category-remarks" title={t("ui.category_remarks")} icon={<CategoryOutlinedIcon />} />
 
         <Box className="receipt-view-category-grid" data-section="category-remarks" sx={styles.categoryGrid}>
-          <DetailItem name="mainCategory" label="Main Category" value={receipt.categoryDetails.mainCategory} />
-          <DetailItem name="subCategory" label="Sub Category" value={receipt.categoryDetails.subCategory} />
-          <DetailItem name="remarks" label="Remarks" value={receipt.categoryDetails.remarks} />
+          <DetailItem name="mainCategory" label={t("receipt.field.maincategory")} value={receipt.categoryDetails.mainCategory} />
+          <DetailItem name="subCategory" label={t("receipt.field.subcategory")} value={receipt.categoryDetails.subCategory} />
+          <DetailItem name="remarks" label={t("ui.remarks")} value={receipt.categoryDetails.remarks} />
         </Box>
       </Box>
     </Box>

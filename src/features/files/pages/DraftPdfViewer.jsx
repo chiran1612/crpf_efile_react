@@ -1,7 +1,10 @@
+import { useAppTranslation } from "../../../hooks/useAppTranslation";
+import { HINTS } from "../../../constants/messages";
 import { useRef, useState } from "react";
 import { AlignLeft, ChevronLeft, ChevronRight, Download, FileText, Maximize2, Menu, Minus, MoreVertical, Plus, Printer, Search } from "lucide-react";
 import "./css/DraftPdfViewer.css";
 export default function DraftPdfViewer({ fileId, subject = "CEA / HOSTEL SUBSIDY", headerText, bodyText, footerText, onBodyChange, }) {
+  const { t } = useAppTranslation();
     const [zoom, setZoom] = useState(100);
     const [searchOpen, setSearchOpen] = useState(false);
     const [searchText, setSearchText] = useState("");
@@ -30,13 +33,13 @@ export default function DraftPdfViewer({ fileId, subject = "CEA / HOSTEL SUBSIDY
             ?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
     return (<div className="draft-pdf-viewer" data-component="draft-pdf-viewer" ref={viewerRef}>
-      <div className="draft-pdf-toolbar" role="toolbar" aria-label="Draft preview toolbar">
+      <div className="draft-pdf-toolbar" role="toolbar" aria-label={t("ui.draft_preview_toolbar")}>
         <div className="draft-pdf-toolbar-group">
-          <button type="button" title="Toggle document outline" aria-label="Toggle document outline" onClick={() => setShowOutline((value) => !value)}>
+          <button type="button" title={t("ui.toggle_document_outline")} aria-label={t("ui.toggle_document_outline")} onClick={() => setShowOutline((value) => !value)}>
             <Menu size={16}/>
           </button>
 
-          <button type="button" title="Search document" aria-label="Search document" onClick={() => setSearchOpen((value) => !value)}>
+          <button type="button" title={t("ui.search_document")} aria-label={t("ui.search_document")} onClick={() => setSearchOpen((value) => !value)}>
             <Search size={16}/>
           </button>
         </div>
@@ -44,35 +47,35 @@ export default function DraftPdfViewer({ fileId, subject = "CEA / HOSTEL SUBSIDY
         <span className="draft-pdf-separator"/>
 
         <div className="draft-pdf-toolbar-group">
-          <button type="button" title="Previous page" onClick={scrollToPage}>
+          <button type="button" title={t("ui.previous_page")} onClick={scrollToPage}>
             <ChevronLeft size={17}/>
           </button>
 
-          <button type="button" title="Next page" onClick={scrollToPage}>
+          <button type="button" title={t("ui.next_page")} onClick={scrollToPage}>
             <ChevronRight size={17}/>
           </button>
 
-          <input className="draft-pdf-page-input" aria-label="Current page" value="1" readOnly/>
+          <input className="draft-pdf-page-input" aria-label={t("ui.current_page")} value="1" readOnly/>
 
-          <span className="draft-pdf-page-count">of 1</span>
+          <span className="draft-pdf-page-count">{t("ui.of_1")}</span>
         </div>
 
         <span className="draft-pdf-toolbar-spacer"/>
 
         <div className="draft-pdf-toolbar-group">
-          <button type="button" title="Zoom out" onClick={zoomOut}>
+          <button type="button" title={t("ui.zoom_out")} onClick={zoomOut}>
             <Minus size={16}/>
           </button>
 
-          <button type="button" title="Zoom in" onClick={zoomIn}>
+          <button type="button" title={t("ui.zoom_in")} onClick={zoomIn}>
             <Plus size={16}/>
           </button>
 
-          <select aria-label="Zoom level" title="Zoom level" value={zoom} onChange={(event) => setZoom(Number(event.target.value))}>
+          <select aria-label={t("ui.zoom_level")} title={t("ui.zoom_level")} value={zoom} onChange={(event) => setZoom(Number(event.target.value))}>
             <option value={60}>60%</option>
             <option value={75}>75%</option>
             <option value={90}>90%</option>
-            <option value={100}>Auto</option>
+            <option value={100}>{t("ui.auto")}</option>
             <option value={110}>110%</option>
             <option value={125}>125%</option>
             <option value={150}>150%</option>
@@ -82,28 +85,28 @@ export default function DraftPdfViewer({ fileId, subject = "CEA / HOSTEL SUBSIDY
         <span className="draft-pdf-toolbar-spacer"/>
 
         <div className="draft-pdf-toolbar-group">
-          <button type="button" title="Document view" onClick={scrollToPage}>
+          <button type="button" title={t("ui.document_view")} onClick={scrollToPage}>
             <FileText size={16}/>
           </button>
 
-          <button type="button" title="Fit to screen" onClick={() => setZoom(100)}>
+          <button type="button" title={t("ui.fit_to_screen")} onClick={() => setZoom(100)}>
             <AlignLeft size={16}/>
           </button>
 
-          <button type="button" title="Fullscreen" onClick={fullscreen}>
+          <button type="button" title={t("ui.fullscreen")} onClick={fullscreen}>
             <Maximize2 size={16}/>
           </button>
 
-          <button type="button" title="Print" onClick={printDraft}>
+          <button type="button" title={t("ui.print")} onClick={printDraft}>
             <Printer size={16}/>
           </button>
 
-          <button type="button" title="Save as PDF" onClick={printDraft}>
+          <button type="button" title={t("ui.save_as_pdf")} onClick={printDraft}>
             <Download size={16}/>
           </button>
 
           <div className="draft-pdf-more-wrap">
-            <button type="button" title="More options" aria-label="More options" onClick={() => setShowMore((value) => !value)}>
+            <button type="button" title={t("ui.more_options")} aria-label={t("ui.more_options")} onClick={() => setShowMore((value) => !value)}>
               <MoreVertical size={16}/>
             </button>
 
@@ -128,7 +131,7 @@ export default function DraftPdfViewer({ fileId, subject = "CEA / HOSTEL SUBSIDY
 
       {searchOpen && (<div className="draft-pdf-search">
           <Search size={15}/>
-          <input autoFocus value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="Find in document..." aria-label="Find in document"/>
+          <input autoFocus value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder={t("ui.find_in_document")} aria-label={t("ui.find_in_document_2")}/>
           <button type="button" onClick={() => setSearchOpen(false)}>
             Close
           </button>
@@ -136,7 +139,7 @@ export default function DraftPdfViewer({ fileId, subject = "CEA / HOSTEL SUBSIDY
 
       <div className="draft-pdf-content">
         {showOutline && (<aside className="draft-pdf-outline">
-            <strong>Document</strong>
+            <strong>{t("ui.document")}</strong>
             <button type="button" onClick={scrollToPage}>
               Page 1
             </button>
@@ -149,7 +152,7 @@ export default function DraftPdfViewer({ fileId, subject = "CEA / HOSTEL SUBSIDY
                 <div className="draft-pdf-emblem">✦</div>
 
                 <div>
-                  <h2>DIRECTORATE GENERAL, CRPF</h2>
+                  <h2>{t("ui.draft")}</h2>
                   <p>
                     BLOCK NO. 1, CGO COMPLEX, LODHI ROAD
                     NEW DELHI-110003
@@ -158,14 +161,14 @@ export default function DraftPdfViewer({ fileId, subject = "CEA / HOSTEL SUBSIDY
               </header>
 
               <div className="draft-pdf-meta">
-                <strong>Order No:</strong>
+                <strong>{t("efile.label.orderno")}</strong>
                 <strong>
                   Order Date: {new Date().toLocaleDateString("en-GB")}
                 </strong>
               </div>
 
               <p className="draft-pdf-uid">
-                <strong>UID No:</strong>
+                <strong>{t("efile.label.uidno")}</strong>
               </p>
 
               <hr />
@@ -177,13 +180,13 @@ export default function DraftPdfViewer({ fileId, subject = "CEA / HOSTEL SUBSIDY
               </p>
 
               <div className="draft-pdf-live-content">
-                {headerText || "Header content will appear here..."}
+                {headerText || HINTS.FILE_VIEW.DRAFT_HEADER_PREVIEW_PLACEHOLDER}
               </div>
 
-              <textarea className="draft-pdf-body-input" aria-label="Draft document body" value={bodyText} onChange={(event) => onBodyChange(event.target.value)} placeholder="Write draft content here..."/>
+              <textarea className="draft-pdf-body-input" aria-label={t("ui.draft_document_body")} value={bodyText} onChange={(event) => onBodyChange(event.target.value)} placeholder={t("ui.write_draft_content_here")}/>
 
               <div className="draft-pdf-live-content draft-pdf-footer-content">
-                {footerText || "Footer content will appear here..."}
+                {footerText || HINTS.FILE_VIEW.DRAFT_FOOTER_PREVIEW_PLACEHOLDER}
               </div>
             </article>
           </div>

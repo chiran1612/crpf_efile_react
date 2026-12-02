@@ -4,7 +4,7 @@ import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import BoltIcon from "@mui/icons-material/Bolt";
 import PersonIcon from "@mui/icons-material/Person";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import AlarmIcon from "@mui/icons-material/Alarm";
+//import AlarmIcon from "@mui/icons-material/Alarm";
 import CommentOutlinedIcon from "@mui/icons-material/CommentOutlined";
 // 1011 START
 const ReceiptGridCard = ({ receipt, selected, onSelect, onView, }) => {
@@ -32,29 +32,19 @@ const ReceiptGridCard = ({ receipt, selected, onSelect, onView, }) => {
       icon: <DescriptionOutlinedIcon />,
     },
     {
-      label: "SENDER",
+      label: "NAME",
       value: receipt.sender || "—",
       icon: <BoltIcon />,
     },
     {
-      label: "SENT BY",
-      value: receipt.sentBy || "—",
+      label: "CREATE BY",
+      value: receipt.createdBy || "—",
       icon: <PersonIcon />,
     },
     {
-      label: "SENT ON",
-      value: receipt.sentOn || "—",
+      label: "CREATE ON",
+      value: receipt.createdOn || "—",
       icon: <CalendarMonthIcon />,
-    },
-    {
-      label: "READ ON",
-      value: receipt.readOn || "—",
-      icon: <DescriptionOutlinedIcon />,
-    },
-    {
-      label: "DUE ON",
-      value: receipt.dueOn || "—",
-      icon: <AlarmIcon />,
     },
     {
       label: "REMARKS",

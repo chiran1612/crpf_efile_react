@@ -9,6 +9,8 @@ import "@fontsource/inter/700.css";
 import "@fontsource/inter/800.css";
 import { CssBaseline, ThemeProvider } from "@mui/material";
 import App from "./App";
+// import AppErrorBoundary from "./components/common/AppErrorBoundary";
+import "./i18n";
 import getTheme from "./theme/theme";
 import "./index.css";
 export const ColorModeContext = createContext({
@@ -49,7 +51,9 @@ const Root = () => {
       <CssBaseline />
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          <App />
+          {/* <AppErrorBoundary> */}
+            <App />
+          {/* </AppErrorBoundary> */}
         </BrowserRouter>
       </QueryClientProvider>
     </ThemeProvider>

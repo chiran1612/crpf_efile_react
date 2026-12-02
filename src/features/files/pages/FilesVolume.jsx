@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useAppTranslation, useTableLabel } from "../../../hooks/useAppTranslation";
 import { Link } from "react-router-dom";
+import { HINTS } from "../../../constants/messages";
 import {
   Alert,
   Button,
@@ -19,15 +20,10 @@ import CloseIcon from "@mui/icons-material/Close";
 import CreateNewFolderOutlinedIcon from "@mui/icons-material/CreateNewFolderOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import ArrowRightIcon from "@mui/icons-material/ArrowRight";
-import {
-  getVolumeFileDetails,
-  getVolumeFileCandidates,
-  createVolume,
-  errorMessage,
-} from "../api/volumeFileApi";
+import useVolumeFile from "../hooks/useVolumeFile";
 import "./css/FilesVolume.css";
 
-/* ---------- static config ---------- */
+/* ---------- static UI config ---------- */
 const detailsLeft = [
   ["Computer No.", "computerNumber"],
   ["Main Category", "category"],
@@ -53,50 +49,7 @@ const historyHeads = [
   "Currently With",
   "Action",
 ];
-const pickerHeads = [
-  "Computer No.",
-  "File No.",
-  "Subject",
-  "Created On",
-  "Action",
-];
-
-const emptyForm = {
-  fileNumber: "",
-  subject: "",
-  remarks: "",
-  previousReferences: "",
-  laterReferences: "",
-  category: "",
-  categoryCode: "",
-  subCategory: "",
-  subCategoryCode: "",
-  language: "",
-  languageCode: "",
-};
-const pad = (n) => String(n).padStart(2, "0");
-const formatDateTime = (v) => {
-  if (!v) return "";
-  let d;
-  if (Array.isArray(v)) {
-    const [y, mo, da, h = 0, mi = 0, s = 0] = v;
-    d = new Date(y, mo - 1, da, h, mi, s);
-  } else if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)) {
-    d = new Date(v);
-  } else {
-    return String(v);
-  }
-  if (Number.isNaN(d.getTime())) return String(v);
-  const h12 = d.getHours() % 12 || 12;
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(h12)}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${d.getHours() >= 12 ? "PM" : "AM"}`;
-};
-const displayFileNo = (o) =>
-  o?.documentId ?? o?.documentNumber ?? o?.fileNumber ?? "";
-
-const historyFileNo = (h, parentNo) => {
-  const suffix = String(h?.fileNumber ?? "").match(/_(?:part|vol)_\d+$/i)?.[0];
-  return parentNo && suffix ? `${parentNo}${suffix}` : (h?.fileNumber ?? "");
-};
+const pickerHeads = ["Computer No.", "File No.", "Subject", "Created On", "Action"];
 
 const Required = () => <span className="volume-file-required"> *</span>;
 
@@ -113,232 +66,138 @@ const DetailList = ({ rows, details }) => (
   </div>
 );
 
-/* ---------- Choose File dialog ---------- */
+/* ---------- Choose File dialog (presentational) ---------- */
 const VolumeFilePickerDialog = ({
   open,
-  onClose,
-  onSelect,
-  busy,
   error,
-  onError,
+  rows,
+  total,
+  page,
+  pageSize,
+  search,
+  loading,
+  busy,
+  onSearchChange,
+  onPageChange,
+  onPageSizeChange,
+  onSelect,
+  onClose,
 }) => {
-  const [rows, setRows] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
-  const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  // debounce search (JSP used searchDelay: 300)
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setQuery(search);
-      setPage(0);
-    }, 300);
-    return () => clearTimeout(t);
-  }, [search]);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await getVolumeFileCandidates({
-        start: page * pageSize,
-        length: pageSize,
-        draw: 1,
-        search: query,
-      });
-      console.log("candidate row:", data.data?.[0]);
-      setRows(data.data || []);
-      setTotal(data.recordsFiltered ?? data.recordsTotal ?? 0);
-      onError("");
-    } catch (err) {
-      setRows([]);
-      setTotal(0);
-      onError(errorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  }, [page, pageSize, query, onError]);
-
-  useEffect(() => {
-    if (open) load();
-  }, [open, load]);
-
+  const { t } = useAppTranslation();
+  const tl = useTableLabel();
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
-      <DialogTitle
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        Choose File
-        <IconButton onClick={onClose} aria-label="Close">
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent dividers>
-        {error && (
-          <Alert severity="error" sx={{ mb: 1 }}>
-            {error}
-          </Alert>
-        )}
-        <div className="volume-file-search">
-          <label htmlFor="volume-file-picker-search">Search:</label>
-          <input
-            id="volume-file-picker-search"
-            className="volume-file-control"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-        <TableContainer>
-          <Table size="small" className="volume-file-table">
-            <TableHead>
-              <TableRow>
-                {pickerHeads.map((h) => (
-                  <TableCell key={h} className="volume-file-th">
-                    {h}
-                  </TableCell>
-                ))}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {rows.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={5}>
-                    {loading ? "Processing..." : "No Records Found"}
-                  </TableCell>
-                </TableRow>
-              )}
-              {rows.map((r) => (
-                <TableRow key={r.encryptedDocumentId} hover>
-                  <TableCell>{r.computerNumber}</TableCell>
-                  <TableCell>{displayFileNo(r)}</TableCell>
-                  <TableCell>{r.subject}</TableCell>
-                  <TableCell>{r.createdOn}</TableCell>
-                  <TableCell>
-                    <Button
-                      size="small"
-                      variant="contained"
-                      disabled={busy}
-                      onClick={() => onSelect(r.encryptedDocumentId, displayFileNo(r))}   
-                    >
-                      Select
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        <TablePagination
-          component="div"
-          count={total}
-          page={page}
-          rowsPerPage={pageSize}
-          rowsPerPageOptions={[10, 20, 50, 100]}
-          onPageChange={(_, p) => setPage(p)}
-          onRowsPerPageChange={(e) => {
-            setPageSize(Number(e.target.value));
-            setPage(0);
-          }}
+  <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
+    <DialogTitle
+      sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
+    >
+      Choose File
+      <IconButton onClick={onClose} aria-label={t("ui.close")}>
+        <CloseIcon />
+      </IconButton>
+    </DialogTitle>
+    <DialogContent dividers>
+      {error && (
+        <Alert severity="error" sx={{ mb: 1 }}>
+          {error}
+        </Alert>
+      )}
+      <div className="volume-file-search">
+        <label htmlFor="volume-file-picker-search">{t("efile.btn.search")}</label>
+        <input
+          id="volume-file-picker-search"
+          className="volume-file-control"
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
         />
-      </DialogContent>
-    </Dialog>
+      </div>
+      <TableContainer>
+        <Table size="small" className="volume-file-table">
+          <TableHead>
+            <TableRow>
+              {pickerHeads.map((h) => (
+                <TableCell key={h} className="volume-file-th">
+                  {tl(h)}
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {rows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={5}>
+                  {loading ? HINTS.COMMON.PROCESSING : HINTS.COMMON.NO_RECORDS_FOUND}
+                </TableCell>
+              </TableRow>
+            )}
+            {rows.map((r) => (
+              <TableRow key={r.id} hover>
+                <TableCell>{r.computerNumber}</TableCell>
+                <TableCell>{r.fileNo}</TableCell>
+                <TableCell>{r.subject}</TableCell>
+                <TableCell>{r.createdOn}</TableCell>
+                <TableCell>
+                  <Button
+                    size="small"
+                    variant="contained"
+                    disabled={busy}
+                    onClick={() => onSelect(r)}
+                  >
+                    Select
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      <TablePagination
+        component="div"
+        count={total}
+        page={page}
+        rowsPerPage={pageSize}
+        rowsPerPageOptions={[10, 20, 50, 100]}
+        onPageChange={(_, p) => onPageChange(p)}
+        onRowsPerPageChange={(e) => onPageSizeChange(e.target.value)}
+      />
+    </DialogContent>
+  </Dialog>
   );
 };
 
 /* ---------- Page ---------- */
 const FilesVolume = () => {
-  const [selectedFileId, setSelectedFileId] = useState(null);
-  const [selectedFileNo, setSelectedFileNo] = useState("");
-  const [details, setDetails] = useState({});
-  const [history, setHistory] = useState([]);
-  const [histPage, setHistPage] = useState(0);
-  const [histSize, setHistSize] = useState(10);
-  const [form, setForm] = useState(emptyForm);
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [pickerError, setPickerError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState(null); // { type, text }
-
-  const setField = (name) => (e) =>
-    setForm((f) => ({ ...f, [name]: e.target.value }));
-
-  const loadFile = async (fileId, fileNo = selectedFileNo) => {
-    setBusy(true);
-    try {
-      const data = await getVolumeFileDetails(fileId);
-      const file = data.file;
-      const meta = data.fileMetaDataView;
-      setSelectedFileId(fileId);
-      setSelectedFileNo(fileNo);
-      setDetails({
-        computerNumber: file.computerNumber,
-        fileNumber: fileNo || displayFileNo(file),
-        category: meta.category,
-        subCategory: meta.subCategory,
-        previousReferences: meta.previousReferences,
-        laterReferences: meta.laterReferences,
-        openingDate: formatDateTime(file.openingDate),
-        readOn: formatDateTime(data.readOn),
-        subject: meta.subject,
-        remarks: meta.remarks,
-      });
-      setForm({
-        fileNumber: fileNo || displayFileNo(file),
-        subject: meta.subject || "",
-        remarks: meta.remarks || "",
-        previousReferences: meta.previousReferences || "",
-        laterReferences: meta.laterReferences || "",
-        category: meta.category || "",
-        categoryCode: meta.categoryCode || "",
-        subCategory: meta.subCategory || "",
-        subCategoryCode: meta.subCategoryCode || "",
-        language: meta.language || "",
-        languageCode: file.fileMetadataVO?.language || "",
-      });
-      setHistory(data.history || []);
-      setHistPage(0);
-      setPickerOpen(false);
-    } catch (err) {
-      const text = errorMessage(err);
-      setMessage({ type: "error", text });
-      setPickerError(text);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!selectedFileId || !form.subject.trim()) return;
-    setBusy(true);
-    try {
-      await createVolume({
-        file: { volumeOf: selectedFileId },
-        fileMetaData: { subject: form.subject.trim(), remarks: form.remarks },
-      });
-      setMessage({
-        type: "success",
-        text: "Volume file created successfully.",
-      });
-      await loadFile(selectedFileId);
-    } catch (err) {
-      setMessage({ type: "error", text: errorMessage(err) });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const hasFile = Boolean(selectedFileId);
-  const pagedHistory = history.slice(
-    histPage * histSize,
-    histPage * histSize + histSize,
-  );
+  const tl = useTableLabel();
+  const { t } = useAppTranslation();
+  const {
+    form,
+    details,
+    pagedHistory,
+    historyCount,
+    histPage,
+    histSize,
+    hasFile,
+    busy,
+    message,
+    pickerOpen,
+    pickerError,
+    pickerRows,
+    pickerTotal,
+    pickerPage,
+    pickerSize,
+    pickerSearch,
+    pickerLoading,
+    setMessage,
+    setHistPage,
+    setPickerPage,
+    setPickerSearch,
+    setField,
+    handleSubmit,
+    openPicker,
+    closePicker,
+    handleSelectFile,
+    changePickerSize,
+    changeHistSize,
+  } = useVolumeFile();
 
   return (
     <div className="volume-file-page">
@@ -348,17 +207,13 @@ const FilesVolume = () => {
           <CreateNewFolderOutlinedIcon />
         </div>
         <span className="volume-file-breadcrumb">
-          eFile<span className="sep">/</span>
-          <span className="section">Volume File</span>
+          {t("efile.breadcrumb.efile")}<span className="sep">/</span>
+          <span className="section">{t("ui.volume_file")}</span>
         </span>
       </div>
 
       {message && (
-        <Alert
-          severity={message.type}
-          onClose={() => setMessage(null)}
-          sx={{ mb: 1.5 }}
-        >
+        <Alert severity={message.type} onClose={() => setMessage(null)} sx={{ mb: 1.5 }}>
           {message.text}
         </Alert>
       )}
@@ -375,14 +230,14 @@ const FilesVolume = () => {
               <DetailList rows={detailsRight} details={details} />
             </div>
 
-            <div className="volume-file-history-title">Volume History</div>
+            <div className="volume-file-history-title">{t("ui.volume_history")}</div>
             <TableContainer>
               <Table size="small" className="volume-file-table">
                 <TableHead>
                   <TableRow>
                     {historyHeads.map((h) => (
                       <TableCell key={h} className="volume-file-th">
-                        {h}
+                        {tl(h)}
                       </TableCell>
                     ))}
                   </TableRow>
@@ -390,21 +245,19 @@ const FilesVolume = () => {
                 <TableBody>
                   {pagedHistory.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={7}>No Records Found</TableCell>
+                      <TableCell colSpan={7}>{t("ui.no_records_found")}</TableCell>
                     </TableRow>
                   )}
                   {pagedHistory.map((h) => (
-                    <TableRow key={h.encryptedDocumentId} hover>
+                    <TableRow key={h.id} hover>
                       <TableCell>{h.computerNumber}</TableCell>
-                      <TableCell>{historyFileNo(h, selectedFileNo)}</TableCell>
+                      <TableCell>{h.fileNo}</TableCell>
                       <TableCell>{h.subject}</TableCell>
                       <TableCell>{h.createdBy}</TableCell>
                       <TableCell>{h.createdOn}</TableCell>
                       <TableCell>{h.currentlyWith}</TableCell>
                       <TableCell>
-                        <Link
-                          to={`/files/view/${encodeURIComponent(h.encryptedDocumentId)}`}
-                        >
+                        <Link to={`/files/view/${encodeURIComponent(h.encryptedDocumentId)}`}>
                           View
                         </Link>
                       </TableCell>
@@ -415,15 +268,12 @@ const FilesVolume = () => {
             </TableContainer>
             <TablePagination
               component="div"
-              count={history.length}
+              count={historyCount}
               page={histPage}
               rowsPerPage={histSize}
               rowsPerPageOptions={[10, 20, 50, 100]}
               onPageChange={(_, p) => setHistPage(p)}
-              onRowsPerPageChange={(e) => {
-                setHistSize(Number(e.target.value));
-                setHistPage(0);
-              }}
+              onRowsPerPageChange={(e) => changeHistSize(e.target.value)}
             />
           </div>
         </div>
@@ -431,19 +281,19 @@ const FilesVolume = () => {
         {/* RIGHT: cover form */}
         <div className="volume-file-cover">
           <div className="volume-file-cover-head">
-            <h5>GOVERNMENT OF INDIA</h5>
-            <p>CRPF</p>
-            <p>CRPF-DIRECTORATE</p>
+            <h5>{t("app.header.govt")}</h5>
+            <p>{t("app.label.crpf")}</p>
+            <p>{t("ui.crpf_directorate")}</p>
           </div>
           <div className="volume-file-cover-meta">
-            <span>Nature – Electronic</span>
-            <span>Type – SFS</span>
+            <span>{t("ui.nature_electronic")}</span>
+            <span>{t("ui.type_sfs")}</span>
           </div>
 
           <form onSubmit={handleSubmit}>
             <div className="volume-file-filebox">
               <label className="volume-file-label" htmlFor="volume-file-number">
-                File No.
+                {t("efile.table.fileno")}
                 <Required />
               </label>
               <div className="volume-file-input-group">
@@ -452,17 +302,14 @@ const FilesVolume = () => {
                   className="volume-file-control"
                   disabled
                   readOnly
-                  placeholder="Choose a file"
+                  placeholder={t("ui.choose_a_file")}
                   value={form.fileNumber}
                 />
                 <button
                   type="button"
                   className="volume-file-btn"
                   disabled={busy}
-                   onClick={() => {                     
-                     setPickerError("");
-                    setPickerOpen(true);
-                  }}
+                  onClick={openPicker}
                 >
                   Choose File
                 </button>
@@ -470,12 +317,9 @@ const FilesVolume = () => {
             </div>
 
             <fieldset className="volume-file-fieldset">
-              <legend>Subject</legend>
+              <legend>{t("ui.subject")}</legend>
               <div className="volume-file-field">
-                <label
-                  className="volume-file-label"
-                  htmlFor="volume-file-subject"
-                >
+                <label className="volume-file-label" htmlFor="volume-file-subject">
                   Description
                   <Required />
                 </label>
@@ -491,11 +335,8 @@ const FilesVolume = () => {
               </div>
               <div className="volume-file-row2 last">
                 <div>
-                  <label
-                    className="volume-file-label"
-                    htmlFor="volume-file-category"
-                  >
-                    Main Category
+                  <label className="volume-file-label" htmlFor="volume-file-category">
+                    {t("receipt.field.maincategory")}
                   </label>
                   <select
                     id="volume-file-category"
@@ -510,11 +351,8 @@ const FilesVolume = () => {
                   </select>
                 </div>
                 <div>
-                  <label
-                    className="volume-file-label"
-                    htmlFor="volume-file-subcategory"
-                  >
-                    Sub Category
+                  <label className="volume-file-label" htmlFor="volume-file-subcategory">
+                    {t("receipt.field.subcategory")}
                   </label>
                   <select
                     id="volume-file-subcategory"
@@ -524,9 +362,7 @@ const FilesVolume = () => {
                   >
                     <option value="">--Select--</option>
                     {form.subCategoryCode && (
-                      <option value={form.subCategoryCode}>
-                        {form.subCategory}
-                      </option>
+                      <option value={form.subCategoryCode}>{form.subCategory}</option>
                     )}
                   </select>
                 </div>
@@ -534,12 +370,9 @@ const FilesVolume = () => {
             </fieldset>
 
             <fieldset className="volume-file-fieldset">
-              <legend>Other Details</legend>
+              <legend>{t("ui.other_details")}</legend>
               <div className="volume-file-field">
-                <label
-                  className="volume-file-label"
-                  htmlFor="volume-file-remarks"
-                >
+                <label className="volume-file-label" htmlFor="volume-file-remarks">
                   Remarks
                 </label>
                 <textarea
@@ -553,11 +386,8 @@ const FilesVolume = () => {
               </div>
               <div className="volume-file-row2">
                 <div>
-                  <label
-                    className="volume-file-label"
-                    htmlFor="volume-file-prev"
-                  >
-                    Previous References
+                  <label className="volume-file-label" htmlFor="volume-file-prev">
+                    {t("efile.label.previousreferences")}
                   </label>
                   <input
                     id="volume-file-prev"
@@ -568,11 +398,8 @@ const FilesVolume = () => {
                   />
                 </div>
                 <div>
-                  <label
-                    className="volume-file-label"
-                    htmlFor="volume-file-later"
-                  >
-                    Later References
+                  <label className="volume-file-label" htmlFor="volume-file-later">
+                    {t("efile.label.laterreferences")}
                   </label>
                   <input
                     id="volume-file-later"
@@ -585,11 +412,8 @@ const FilesVolume = () => {
               </div>
               <div className="volume-file-row2 last">
                 <div>
-                  <label
-                    className="volume-file-label"
-                    htmlFor="volume-file-language"
-                  >
-                    Language
+                  <label className="volume-file-label" htmlFor="volume-file-language">
+                    {t("receipt.field.language")}
                   </label>
                   <select
                     id="volume-file-language"
@@ -621,11 +445,19 @@ const FilesVolume = () => {
 
       <VolumeFilePickerDialog
         open={pickerOpen}
-        onClose={() => setPickerOpen(false)}
-        onSelect={loadFile}
-        busy={busy}
         error={pickerError}
-        onError={setPickerError}
+        rows={pickerRows}
+        total={pickerTotal}
+        page={pickerPage}
+        pageSize={pickerSize}
+        search={pickerSearch}
+        loading={pickerLoading}
+        busy={busy}
+        onSearchChange={setPickerSearch}
+        onPageChange={setPickerPage}
+        onPageSizeChange={changePickerSize}
+        onSelect={handleSelectFile}
+        onClose={closePicker}
       />
     </div>
   );

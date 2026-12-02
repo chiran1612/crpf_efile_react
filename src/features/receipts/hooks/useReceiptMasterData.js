@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ERRORS } from "../../../constants/messages";
 import { extractApiErrorMessage, fetchReceiptMasterDataApi } from "../api/receiptApi";
 
 export const EMPTY_MASTER_DATA = {
@@ -88,7 +89,7 @@ const useReceiptMasterData = (onLoaded) => {
         setMasterState({
           key: requestKey,
           data: EMPTY_MASTER_DATA,
-          error: extractApiErrorMessage(error, "Unable to load dropdown master data from server."),
+          error: extractApiErrorMessage(error, ERRORS.RECEIPT.LOAD_MASTER_FAILED),
         });
       });
 

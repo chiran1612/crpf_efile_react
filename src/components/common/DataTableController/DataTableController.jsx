@@ -1,8 +1,11 @@
+import { useAppTranslation, useTableLabel } from "../../../hooks/useAppTranslation";
 import { useMemo, useState } from "react";
 import { Checkbox, IconButton, MenuItem, Radio, Select, TextField, Tooltip } from "@mui/material";
 import { ArrowBackIosNewRounded, ArrowForwardIosRounded, GridViewRounded, ListRounded, SearchRounded } from "@mui/icons-material";
 import "./DataTableController.css";
 export default function DataTableController({ rows, columns, getRowId, selectionMode = "none", selectedIds, onSelectionChange, enableSearch = true, enableGridView = false, initialPageSize = 10, pageSizeOptions = [10, 20, 50], renderGridCard, emptyMessage = "No records found", className = "" }) {
+  const { t } = useAppTranslation();
+  const tl = useTableLabel();
   const [internalSelected, setInternalSelected] = useState([]);
   const selection = selectedIds ?? internalSelected;
   const setSelection = (ids) => {
@@ -46,22 +49,22 @@ export default function DataTableController({ rows, columns, getRowId, selection
     <div className="data-table-controller-toolbar">
       <span>{filtered.length} record(s) found</span>
       <div className="data-table-controller-tools">
-        {enableSearch && <TextField size="small" placeholder="Search records..." value={query} onChange={e => { setQuery(e.target.value); setPage(1); }} slotProps={{ input: { startAdornment: <SearchRounded fontSize="small" /> }, htmlInput: { "aria-label": "Search records" } }} />}
-        {enableGridView && renderGridCard && <div className="data-table-controller-switch" role="group" aria-label="View mode">
-          <Tooltip title="List view"><IconButton size="small" color={view === "list" ? "primary" : "default"} onClick={() => setView("list")} aria-label="List view"><ListRounded /></IconButton></Tooltip>
-          <Tooltip title="Grid view"><IconButton size="small" color={view === "grid" ? "primary" : "default"} onClick={() => setView("grid")} aria-label="Grid view"><GridViewRounded /></IconButton></Tooltip>
+        {enableSearch && <TextField size="small" placeholder={t("ui.search_records")} value={query} onChange={e => { setQuery(e.target.value); setPage(1); }} slotProps={{ input: { startAdornment: <SearchRounded fontSize="small" /> }, htmlInput: { "aria-label": "Search records" } }} />}
+        {enableGridView && renderGridCard && <div className="data-table-controller-switch" role="group" aria-label={t("ui.view_mode")}>
+          <Tooltip title={t("ui.list_view")}><IconButton size="small" color={view === "list" ? "primary" : "default"} onClick={() => setView("list")} aria-label={t("ui.list_view")}><ListRounded /></IconButton></Tooltip>
+          <Tooltip title={t("ui.grid_view")}><IconButton size="small" color={view === "grid" ? "primary" : "default"} onClick={() => setView("grid")} aria-label={t("ui.grid_view")}><GridViewRounded /></IconButton></Tooltip>
         </div>}
       </div>
     </div>
     {view === "grid" && enableGridView && renderGridCard ? <div className="data-table-controller-grid">
-      {selectionMode === "multiple" && <label className="data-table-controller-select-all"><Checkbox size="small" checked={allSelected} indeterminate={!allSelected && someSelected} onChange={togglePage} /> Select visible</label>}
+      {selectionMode === "multiple" && <label className="data-table-controller-select-all"><Checkbox size="small" checked={allSelected} indeterminate={!allSelected && someSelected} onChange={togglePage} /> {t("ui.select_visible")}</label>}
       <div className="data-table-controller-cards">{visible.map(row => {
         const id = getRowId(row);
         return <div key={id} className="data-table-controller-card">{renderGridCard(row, selection.includes(id), () => toggle(id))}</div>;
       })}</div>
     </div> : <div className="data-table-controller-scroll"><table><thead><tr>
       {selectionMode !== "none" && <th className="data-table-controller-select-col">{selectionMode === "multiple" && <Checkbox size="small" checked={allSelected} indeterminate={!allSelected && someSelected} onChange={togglePage} slotProps={{ input: { "aria-label": "Select visible rows" } }} />}</th>}
-      {columns.map(col => <th key={col.id} style={{ width: col.width }}>{col.sortValue ? <button type="button" onClick={() => sort(col.id)}>{col.header} {sortId === col.id ? (descending ? "↓" : "↑") : "↕"}</button> : col.header}</th>)}
+      {columns.map(col => <th key={col.id} style={{ width: col.width }}>{col.sortValue ? <button type="button" onClick={() => sort(col.id)}>{tl(col.header)} {sortId === col.id ? (descending ? "↓" : "↑") : "↕"}</button> : col.header}</th>)}
     </tr></thead><tbody>{visible.map(row => {
       const id = getRowId(row);
       return <tr key={id} className={selection.includes(id) ? "is-selected" : ""}>
@@ -72,6 +75,6 @@ export default function DataTableController({ rows, columns, getRowId, selection
       </tr>;
     })}</tbody></table></div>}
     {!visible.length && <div className="data-table-controller-empty">{emptyMessage}</div>}
-    <footer className="data-table-controller-footer"><span>Showing {filtered.length ? (currentPage - 1) * pageSize + 1 : 0}–{Math.min(currentPage * pageSize, filtered.length)} of {filtered.length}</span><div><span>Rows per page</span><Select size="small" value={pageSize} onChange={e => { setPageSize(Number(e.target.value)); setPage(1); }}>{pageSizeOptions.map(size => <MenuItem key={size} value={size}>{size}</MenuItem>)}</Select><strong>Page {currentPage} of {totalPages}</strong><IconButton size="small" disabled={currentPage <= 1} onClick={() => setPage(x => x - 1)} aria-label="Previous page"><ArrowBackIosNewRounded fontSize="small" /></IconButton><IconButton size="small" disabled={currentPage >= totalPages} onClick={() => setPage(x => x + 1)} aria-label="Next page"><ArrowForwardIosRounded fontSize="small" /></IconButton></div></footer>
+    <footer className="data-table-controller-footer"><span>Showing {filtered.length ? (currentPage - 1) * pageSize + 1 : 0}–{Math.min(currentPage * pageSize, filtered.length)} of {filtered.length}</span><div><span>{t("ui.rows_per_page")}</span><Select size="small" value={pageSize} onChange={e => { setPageSize(Number(e.target.value)); setPage(1); }}>{pageSizeOptions.map(size => <MenuItem key={size} value={size}>{size}</MenuItem>)}</Select><strong>Page {currentPage} of {totalPages}</strong><IconButton size="small" disabled={currentPage <= 1} onClick={() => setPage(x => x - 1)} aria-label={t("ui.previous_page")}><ArrowBackIosNewRounded fontSize="small" /></IconButton><IconButton size="small" disabled={currentPage >= totalPages} onClick={() => setPage(x => x + 1)} aria-label={t("ui.next_page")}><ArrowForwardIosRounded fontSize="small" /></IconButton></div></footer>
   </section>;
 }

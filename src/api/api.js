@@ -1,8 +1,7 @@
-const API_BASE_URL = (
-    import.meta.env.VITE_API_BASE_URL || ""
-).replace(/\/+$/,"");
+import { httpClient } from "./httpClient";
+import { ERRORS } from "../constants/messages";
 
-
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/,"");
 // Build API Url safely
 const buildUrl = (endpoint) => {
     const cleanEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
@@ -30,7 +29,7 @@ const handleResponse = async (response) =>
         data=null;
     }
     if (!response.ok) {
-    const message = data?.message || data?.error || `Request failed with status ${response.status}`;
+    const message = data?.message || data?.error || ERRORS.COMMON.HTTP_STATUS(response.status);
     throw new Error(message);
   }
   return data;
@@ -97,38 +96,6 @@ export const getSubjectBySubCategory = async (subCategoryCode) =>
     return post(`/api/file/getSubjectBySubCategory?${query.toString()}`,{});
 };
 
-export const generateFile = async (formData, sessionData = {}) => {
-  const headers = {};
-  const headerMapping = {
-    EmpSeqNo: sessionData.empSeqNo,
-    ForceNo: sessionData.forceNo,
-    Name: sessionData.name,
-    NamewithDesc: sessionData.nameWithDesc,
-    Posts: sessionData.posts,
-    PostName: sessionData.postName,
-    BranchId: sessionData.branchId,
-    UnitId: sessionData.unitId,
-    // Same as JSP.
-    Delegated: sessionData.delegated || "N",
-  };
-  Object.entries(headerMapping).forEach(([key, value]) => {
-    if (
-      value !== undefined &&
-      value !== null &&
-      value !== ""
-    ) {
-      headers[key] = String(value);
-    }
-  });
-  return post(
-    "/api/file/Generatefile",
-    formData,
-    {
-      headers,
-    }
-  );
-};
-
 export const getApiBaseUrl = () => {
   return API_BASE_URL || window.location.origin;
 };
@@ -139,7 +106,6 @@ export const api = {
   getSubjectCategoriesByFileType,
   getAllSubjectSubCategories,
   getSubjectBySubCategory,
-  generateFile,
 };
 
 export default api;

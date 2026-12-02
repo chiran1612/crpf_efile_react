@@ -1,5 +1,6 @@
 /** Browser-mock workflow transaction and canonical File View identity.
  * No server state is modified. Writes are rolled back if browser storage throws. */
+import { ERRORS } from "../../../constants/messages";
 import { CREATED_FILES_STORAGE_KEY, FILE_MOVEMENTS_STORAGE_KEY, readCreatedFiles, readFileMovements } from "./createdFilesStorage";
 import { prepareGreenNoteFinalizations } from "./fileViewMockStore";
 import { INBOX_KEY, readInboxFiles, readInboxState, toSendDocument } from "./inboxSendBridge";
@@ -106,10 +107,10 @@ export function readFileViewEvents(fileId) {
 }
 export function parkFileInView(fileId, fileNo, dueDate, remarks) {
   if (!fileId || !dueDate || !remarks.trim())
-    throw new Error("Due date and parking remark are required.");
+    throw new Error(ERRORS.FILE_VIEW.PARK_DUE_DATE_AND_REMARK_REQUIRED);
   const next = readFileViewActions();
   if (next.parked[fileId])
-    throw new Error("This file is already parked.");
+    throw new Error(ERRORS.FILE_VIEW.ALREADY_PARKED);
   const now = new Date().toISOString();
   next.parked[fileId] = { fileId, fileNo, dueDate, remarks: remarks.trim(), parkedAt: now };
   next.events.unshift({ id: actionId(), fileId, action: "park", date: now, remarks: remarks.trim() });
@@ -118,14 +119,14 @@ export function parkFileInView(fileId, fileNo, dueDate, remarks) {
 export function unparkFileInView(fileId) {
   const next = readFileViewActions();
   if (!next.parked[fileId])
-    throw new Error("This file is not parked.");
+    throw new Error(ERRORS.FILE_VIEW.NOT_PARKED);
   delete next.parked[fileId];
   next.events.unshift({ id: actionId(), fileId, action: "unpark", date: new Date().toISOString(), remarks: "File unparked" });
   commitFileViewActions(next);
 }
 export function linkFilesToFile(fileId, candidates, remarks) {
   if (!fileId || !remarks.trim())
-    throw new Error("Please enter link remarks.");
+    throw new Error(ERRORS.FILE_VIEW.ENTER_LINK_REMARKS);
   const next = readFileViewActions();
   const current = next.links[fileId] ?? [];
   const existing = new Set(current.map(row => row.targetId));
@@ -176,19 +177,19 @@ export function readLinkCandidates(excludeFileId) {
 export function sendBackFileFromView(fileId, remarks) {
   const note = remarks.trim();
   if (!note)
-    throw new Error("Send Back remarks are required.");
+    throw new Error(ERRORS.FILE_VIEW.SENDBACK_REMARKS_REQUIRED);
   if (readParkedFile(fileId))
-    throw new Error("Unpark this file before sending it back.");
+    throw new Error(ERRORS.FILE_VIEW.UNPARK_BEFORE_SENDBACK);
   const snapshot = readWorkflowSnapshot();
   const inboxFile = snapshot.inbox.files.find(file => file.id === fileId || file.fileNo === fileId);
   if (!inboxFile)
-    throw new Error("Only a file currently in Inbox can be sent back.");
+    throw new Error(ERRORS.FILE_VIEW.INBOX_ONLY_SENDBACK);
   const recipient = inboxFile.sentBy.trim();
   if (!recipient)
-    throw new Error("Original sender is not available for this Inbox file.");
+    throw new Error(ERRORS.FILE_VIEW.ORIGINAL_SENDER_UNAVAILABLE);
   const existing = snapshot.files.find(file => file.id === inboxFile.id);
   if (existing && existing.status !== "Created") {
-    throw new Error(`This file is already ${existing.status.toLowerCase()} and cannot be sent back.`);
+    throw new Error(ERRORS.FILE_VIEW.CANNOT_SENDBACK_STATUS(existing.status));
   }
   const now = new Date().toISOString();
   const movement = {
@@ -229,16 +230,16 @@ export function sendBackFileFromView(fileId, remarks) {
 export function closeFileFromView(fileId, remarks) {
   const note = remarks.trim();
   if (!note)
-    throw new Error("Closing remarks are required.");
+    throw new Error(ERRORS.FILE_VIEW.CLOSING_REMARKS_REQUIRED);
   if (readParkedFile(fileId))
-    throw new Error("Unpark this file before closing it.");
+    throw new Error(ERRORS.FILE_VIEW.UNPARK_BEFORE_CLOSE);
   const snapshot = readWorkflowSnapshot();
   const inboxFile = snapshot.inbox.files.find(file => file.id === fileId || file.fileNo === fileId);
   const createdFile = snapshot.files.find(file => file.id === fileId || file.fileNo === fileId);
   if (!inboxFile && !createdFile)
-    throw new Error("File not found in Created Files or Inbox.");
+    throw new Error(ERRORS.FILE_VIEW.NOT_IN_CREATED_OR_INBOX);
   if (createdFile && createdFile.status !== "Created") {
-    throw new Error(`A ${createdFile.status.toLowerCase()} file cannot be closed from this desk.`);
+    throw new Error(ERRORS.FILE_VIEW.CANNOT_CLOSE_STATUS(createdFile.status));
   }
   const file = createdFile ?? toSendDocument(inboxFile);
   const now = new Date().toISOString();

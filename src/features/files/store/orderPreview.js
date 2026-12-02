@@ -25,11 +25,12 @@ export function formatOrderPreview(header, records, formId, subCategory) {
       });
     });
   }
-  return lines.join("\n");
+  //return lines.join("\n");
+  return "sdfsdf123131"
 }
 export function formatSavedOrderPreview(order, subCategory) {
   const header = order.header ?? {
-    subOrderType: "", linkOrderNo: "", linkedOrderId: "", subject: order.subject,
+    subOrderType: "gfhf", linkOrderNo: "", linkedOrderId: "", subject: order.subject,
     forceNo: "", rank: "", unit: "", name: "",
   };
   const records = order.records ?? (Object.keys(order.values).length ? [{ id: order.id, values: order.values, source: "local" }] : []);

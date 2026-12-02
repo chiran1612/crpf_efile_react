@@ -1,5 +1,6 @@
 // 1011 START
 import axios from "axios";
+import { ERRORS } from "../../../constants/messages";
 import {
   API_BASE_URL,
   getUserContext,
@@ -12,7 +13,7 @@ import {
 ===================================================== */
 export const extractApiErrorMessage = (
   error,
-  fallbackMessage = "Something went wrong while communicating with the server"
+  fallbackMessage = ERRORS.COMMON.COMMUNICATION_ERROR
 ) => {
   const data = error?.response?.data;
   if (data) {
@@ -25,6 +26,9 @@ export const extractApiErrorMessage = (
     if (typeof data.message === "string" && data.message.trim()) {
       return data.message.trim();
     }
+    if (typeof data.data === "string" && data.data.trim()) {
+  return data.data.trim();
+}
     if (typeof data.error === "string" && data.error.trim()) {
       return data.error.trim();
     }
@@ -511,10 +515,10 @@ export const closeReceiptsApi = async (payload) => {
     .filter((item) => Boolean(item.documentId));
 
   if (requestBody.length === 0) {
-    throw new Error("No valid encrypted receipt documentId found to close.");
+    throw new Error(ERRORS.RECEIPT.CLOSE_NO_VALID_ID);
   }
   if (requestBody.some((item) => !item.remarks)) {
-    throw new Error("Please enter closing remarks.");
+    throw new Error(ERRORS.RECEIPT.CLOSE_REMARKS_REQUIRED);
   }
 
   const response = await axios({
@@ -538,7 +542,7 @@ export const getClosedReceiptsApi = async (params = {}) => {
     length: Number(params.length ?? 10),
     draw: Number(params.draw ?? 1),
     search: String(params.search ?? ""),
-    order: String(params.order ?? "rec.created_on"),
+    order: String(params.order ?? ""),
     orderDir: String(params.orderDir ?? "DESC"),
   };
 
@@ -628,10 +632,8 @@ export const normalizeCreatedReceiptsData = (apiResponse) => {
     receiptNo: row.documentId || row.documentNumber || "",
     subject: row.subject || "",
     sender: row.senderName || "",
-    sentBy: row.sentBy || "",
-    sentOn: row.sentOn || "",
-    readOn: row.readOn || "",
-    dueOn: row.dueOn || "",
+    createdBy: row.createdBy || "",
+    createdOn: row.createdOn || "",
     remarks: row.remarks || "",
     priority: row.priority ? normalizePriorityLabel(row.priority) : "",
     refNo: row.refNo || "",
@@ -889,6 +891,30 @@ export const getPutInFileCandidatesApi = async (params = {}) => {
 };
 
 // 18112026 START
+// This is the same picker endpoint used by JSP. Length -1 loads the eligible list for the existing client-side table.
+// Server-side paging and filtering are part of chunk 3.
+export const getLinkReceiptCandidatesApi = async ({ fileCategory, fileSubCategory, signal }) => {
+  const { data: response } = await axios.post(
+    `${API_BASE_URL}/api/receipt/linkReceiptCandidates`,
+    { fileCategory, fileSubCategory, start: 0, length: -1, draw: 1 },
+    { headers: buildJsonHeaders(), timeout: 30000, signal },
+  );
+  // The API envelope contains a table response. Its inner data array contains the receipt rows.
+  const candidates = response?.data?.data;
+  if (!Array.isArray(candidates)) {
+    throw new Error("Could not load eligible receipts.");
+  }
+
+  return candidates.map(row => ({
+    // Keep the raw receipt ID for row selection and the later attach request.
+    id: row.documentId,
+    receiptNo: row.documentNumber,
+    compNo: row.computerNumber,
+    subject: row.subject,
+    createdAt: row.sentOn,
+  }));
+};
+
 export const putReceiptsInFileApi = async ({ receiptIds, fileId, remarks }) => {
   const response = await axios({
     method: "POST",
@@ -911,7 +937,7 @@ export const putReceiptsInFileApi = async ({ receiptIds, fileId, remarks }) => {
 export const advanceSearchReceiptsApi = async (params = {}) => {
   const requestBody = {
     computerNumber: String(params.computerNumber ?? "").trim(),
-    receiptNumber: String(params.receiptNumber ?? "").trim(),
+    receiptId: String(params.receiptNumber ?? "").trim(),
     subject: String(params.subject ?? "").trim(),
     senderType:
       params.senderType === null || params.senderType === undefined || params.senderType === ""

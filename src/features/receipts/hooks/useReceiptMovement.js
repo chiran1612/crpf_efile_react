@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ERRORS } from "../../../constants/messages";
 import {
   extractApiErrorMessage,
   getMovementHistoryApi,
@@ -67,7 +68,7 @@ const useReceiptMovement = (rawId) => {
           return;
         }
         if (response?.success === false) {
-          failWith(response?.message || "Unable to load movement history.");
+          failWith(response?.message || ERRORS.RECEIPT.MOVEMENT_LOAD_FAILED);
           return;
         }
         setApiState({
@@ -80,7 +81,7 @@ const useReceiptMovement = (rawId) => {
         if (cancelled) {
           return;
         }
-        failWith(extractApiErrorMessage(error, "Unable to fetch movement history from server."));
+        failWith(extractApiErrorMessage(error, ERRORS.RECEIPT.MOVEMENT_FETCH_FAILED));
       });
 
     return () => {

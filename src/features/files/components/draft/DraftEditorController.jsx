@@ -1,4 +1,5 @@
 import { Editor } from "@tinymce/tinymce-react";
+import { HINTS } from "../../../../constants/messages";
 /** Ordinary Draft editor only. Green/Yellow Note editor is not changed. */
 export default function DraftEditorController({ value, onChange, disabled }) {
   return <Editor licenseKey="gpl" tinymceScriptSrc="/tinymce/tinymce.min.js" value={value} disabled={disabled} onEditorChange={onChange} init={{
@@ -29,7 +30,7 @@ export default function DraftEditorController({ value, onChange, disabled }) {
           { type: "menuitem", text: "Current User", onAction: () => insertTag("CurrentUser") },
           {
             type: "menuitem", text: "Custom Hashtag…", onAction: () => {
-              const input = window.prompt("Enter hashtag name (without #):", "");
+              const input = window.prompt(HINTS.DRAFT.HASHTAG_PROMPT, "");
               if (input === null)
                 return;
               const tag = input.trim().replace(/^#+|#+$/g, "").replace(/[^a-zA-Z0-9_]/g, "");

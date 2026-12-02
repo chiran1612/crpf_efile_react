@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ERRORS, HINTS } from "../../../constants/messages";
 import { closeReceiptsApi, extractApiErrorMessage } from "../api/receiptApi";
-const SELECT_WARNING = "Please select at least one receipt.";
+const SELECT_WARNING = ERRORS.RECEIPT.SELECT_AT_LEAST_ONE;
 /**
  * Action-bar behavior for created receipts: Put in File, Send, and Close.
  * @param selectedReceipts  receipts currently selected (full row objects)
@@ -48,9 +49,7 @@ const useCreatedReceiptActions = ({ selectedReceipts, clearSelection, resetPage 
     if (targetFileId) {
       navigate(`/files/view/${encodeURIComponent(targetFileId)}`, {
         state: {
-          notice: targetFileNo
-            ? `${count} receipt(s) added to file ${targetFileNo} successfully.`
-            : `${count} receipt(s) added to file successfully.`,
+          notice: HINTS.RECEIPT.ADDED_TO_FILE_SUCCESS(count, targetFileNo),
         },
       });
     }
@@ -105,7 +104,7 @@ const useCreatedReceiptActions = ({ selectedReceipts, clearSelection, resetPage 
 
       const response = await closeReceiptsApi(closeItems);
       if (response?.success === false) {
-        setCloseError(response?.message || "Failed to close selected receipt(s).");
+        setCloseError(response?.message || ERRORS.RECEIPT.CLOSE_SELECTED_FAILED);
         return;
       }
 
@@ -115,7 +114,7 @@ const useCreatedReceiptActions = ({ selectedReceipts, clearSelection, resetPage 
       navigate("/receipts/closed");
     } catch (error) {
       setCloseError(
-        extractApiErrorMessage(error, "Unable to close selected receipt(s) on server.")
+        extractApiErrorMessage(error, ERRORS.RECEIPT.CLOSE_SELECTED_SERVER_ERROR)
       );
     } finally {
       setIsClosing(false);

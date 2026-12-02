@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { ERRORS } from "../../../constants/messages";
 import { getUserContext } from "../../../api/httpClient";
 import {
   extractApiErrorMessage,
@@ -141,7 +142,7 @@ const useReceiptSend = () => {
           organisations: [],
           actions: [],
           priorities: [],
-          error: extractApiErrorMessage(error, "Unable to load organization/action/priority data."),
+          error: extractApiErrorMessage(error, ERRORS.RECEIPT.SEND_MASTER_LOAD_FAILED),
         });
       });
 
@@ -225,7 +226,7 @@ const useReceiptSend = () => {
         setUsersState({
           key: usersRequestKey,
           rows: [],
-          error: extractApiErrorMessage(error, "Unable to load recipients from server."),
+          error: extractApiErrorMessage(error, ERRORS.RECEIPT.RECIPIENTS_LOAD_FAILED),
         });
       });
 
@@ -268,7 +269,7 @@ const useReceiptSend = () => {
           setHistoryState({
             key: historyRequestKey,
             rows: [],
-            error: response?.message || "Unable to load movement history.",
+            error: response?.message || ERRORS.RECEIPT.MOVEMENT_LOAD_FAILED,
           });
           return;
         }
@@ -285,7 +286,7 @@ const useReceiptSend = () => {
         setHistoryState({
           key: historyRequestKey,
           rows: [],
-          error: extractApiErrorMessage(error, "Unable to fetch movement history."),
+          error: extractApiErrorMessage(error, ERRORS.RECEIPT.MOVEMENT_FETCH_SHORT_FAILED),
         });
       });
 
@@ -459,29 +460,29 @@ const useReceiptSend = () => {
       return;
     }
     if (selectedReceipts.length === 0) {
-      setSubmitError("No receipts selected for sending.");
+      setSubmitError(ERRORS.RECEIPT.NO_RECEIPTS_TO_SEND);
       return;
     }
     const documentIds = selectedReceipts.map(extractRawDocumentId);
     if (documentIds.some((docId) => !docId)) {
-      setSubmitError("Unable to resolve raw Receipt ID (R...) for one or more selected receipts.");
+      setSubmitError(ERRORS.RECEIPT.RAW_ID_UNRESOLVED);
       return;
     }
     if (!to) {
-      setSubmitError("Please select a recipient in To.");
+      setSubmitError(ERRORS.RECEIPT.SELECT_TO_RECIPIENT);
       return;
     }
     const userContext = getUserContext();
     if (String(to) === String(userContext.posts)) {
-      setSubmitError("Cannot send receipt to your own current post.");
+      setSubmitError(ERRORS.RECEIPT.SEND_TO_SELF_FORBIDDEN);
       return;
     }
     if (!isSendBack && cc && cc === to) {
-      setSubmitError("To and CC recipients cannot be the same.");
+      setSubmitError(ERRORS.RECEIPT.TO_AND_CC_SAME);
       return;
     }
     if (dueDate && dueDate < todayYmd) {
-      setSubmitError("Due date cannot be in the past.");
+      setSubmitError(ERRORS.RECEIPT.DUE_DATE_PAST);
       return;
     }
 
@@ -507,12 +508,12 @@ const useReceiptSend = () => {
         ? await sendBackDocumentApi(payload)
         : await moveDocumentApi(payload);
       if (response?.success === false || response?.data !== true) {
-        setSubmitError(response?.message || "Document movement failed.");
+        setSubmitError(response?.message || ERRORS.RECEIPT.MOVEMENT_FAILED);
         return;
       }
       navigate("/receipts/sent");
     } catch (error) {
-      setSubmitError(extractApiErrorMessage(error, "Unable to send selected receipt(s)."));
+      setSubmitError(extractApiErrorMessage(error, ERRORS.RECEIPT.SEND_FAILED));
     } finally {
       setIsSubmitting(false);
     }

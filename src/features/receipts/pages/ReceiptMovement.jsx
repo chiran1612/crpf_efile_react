@@ -1,5 +1,7 @@
+import { useAppTranslation, useTableLabel } from "../../../hooks/useAppTranslation";
 // 1011 START
 import { useParams } from "react-router-dom";
+import { HINTS } from "../../../constants/messages";
 import { Alert, Box, Button, CircularProgress, TextField, Typography } from "@mui/material";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
@@ -18,6 +20,8 @@ const columns = [
 ];
 
 const ReceiptMovement = () => {
+  const { t } = useAppTranslation();
+  const tl = useTableLabel();
   const { id } = useParams();
 
   // 1011 START
@@ -51,13 +55,13 @@ const ReceiptMovement = () => {
         <Box sx={styles.headingLeft}>
           <DescriptionOutlinedIcon sx={styles.headerIcon} />
           <Box sx={styles.headingText}>
-            <Typography sx={styles.crumb}>eReceipt / View</Typography>
-            <Typography sx={styles.title}>Movement History</Typography>
+            <Typography sx={styles.crumb}>{t("ui.ereceipt_view")}</Typography>
+            <Typography sx={styles.title}>{t("receipt.heading.movementhistory")}</Typography>
           </Box>
         </Box>
         <Box sx={styles.spacer} />
 
-        <TextField size="small" placeholder="Search movement..." value={search} onChange={(event) => handleSearchChange(event.target.value)} sx={styles.search} />
+        <TextField size="small" placeholder={t("ui.search_movement_2")} value={search} onChange={(event) => handleSearchChange(event.target.value)} sx={styles.search} />
 
         {/* 1011 START */}
         {routeId ? (
@@ -68,7 +72,7 @@ const ReceiptMovement = () => {
         {/* 1011 END */}
 
         <Button size="small" variant="outlined" startIcon={<ArrowBackOutlinedIcon />} onClick={goBack} sx={styles.backButton}>
-          Back
+          {t("efile.btn.back")}
         </Button>
       </Box>
 
@@ -78,7 +82,7 @@ const ReceiptMovement = () => {
           severity="error"
           action={
             <Button color="inherit" size="small" onClick={reload}>
-              Retry
+              {t("efile.note.pagination.retry")}
             </Button>
           }
           sx={{ mx: 1.7, mt: 1 }}
@@ -95,7 +99,7 @@ const ReceiptMovement = () => {
             {isLoading ? (
               <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
                 <CircularProgress size={14} />
-                <span>Loading movement history...</span>
+                <span>{t("ui.loading_movement_history")}</span>
               </Box>
             ) : (
               `${totalRecords} record(s) found`
@@ -108,7 +112,7 @@ const ReceiptMovement = () => {
               <option value={20}>20</option>
               <option value={50}>50</option>
             </Box>
-            <Typography sx={styles.toolbarText}>entries per page</Typography>
+            <Typography sx={styles.toolbarText}>{t("ui.entries_per_page_2")}</Typography>
           </Box>
         </Box>
 
@@ -121,7 +125,7 @@ const ReceiptMovement = () => {
             <Box component="thead">
               <Box component="tr">
                 {columns.map((column) => (<Box key={column} component="th" sx={styles.tableHeader}>
-                  {column}
+                  {tl(column)}
                 </Box>))}
               </Box>
             </Box>
@@ -130,11 +134,11 @@ const ReceiptMovement = () => {
             <Box component="tbody">
               {isLoading && paginatedData.length === 0 ? (<Box component="tr">
                 <Box component="td" colSpan={6} sx={styles.emptyCell}>
-                  Loading movement history...
+                  {t("ui.loading_movement_history")}
                 </Box>
               </Box>) : paginatedData.length === 0 ? (<Box component="tr">
                 <Box component="td" colSpan={6} sx={styles.emptyCell}>
-                  No movement history available.
+                  {HINTS.RECEIPT.MOVEMENT_NO_HISTORY}
                 </Box>
               </Box>) : (paginatedData.map((row) => (<Box component="tr" key={row.id} sx={styles.row}>
                 <Box component="td" sx={styles.sentByCell}>
