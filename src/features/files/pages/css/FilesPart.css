@@ -1,0 +1,59 @@
+.part-file-page { padding: 12px; }
+
+/* toolbar */
+.part-file-toolbar { display: flex; align-items: center; gap: 12px; background: #fff; padding: 10px 16px; margin-bottom: 12px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.part-file-app-icon { background: #1d6fc4; color: #fff; border-radius: 4px; padding: 5px; display: flex; }
+.part-file-breadcrumb { font-weight: 700; font-size: 20px; }
+.part-file-breadcrumb .sep { color: #6c757d; margin: 0 6px; }
+.part-file-breadcrumb .section { color: #1d6fc4; }
+
+/* layout */
+.part-file-layout { display: grid; grid-template-columns: 7fr 5fr; gap: 12px; }
+@media (max-width: 1200px) { .part-file-layout { grid-template-columns: 1fr; } }
+
+/* left panel */
+.part-file-panel { background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); min-height: calc(100vh - 155px); }
+.part-file-card-header { display: flex; align-items: center; gap: 8px; padding: 10px 16px; color: #1d6fc4; font-weight: 700; font-size: 16px; border-bottom: 1px solid #e3e8ef; }
+.part-file-card-body { padding: 16px; }
+.part-file-details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 768px) { .part-file-details-grid { grid-template-columns: 1fr; } }
+.part-file-detail-row { display: flex; margin-bottom: 16px; }
+.part-file-detail-label { width: 42%; font-weight: 700; }
+.part-file-detail-value { width: 58%; overflow-wrap: anywhere; }
+.part-file-history-title { background: #eef2f9; color: #1d6fc4; font-size: 20px; font-weight: 700; padding: 10px 16px; margin: 8px 0; }
+
+/* tables (history + picker dialog; dialog renders in a portal, so not nested under the page class) */
+.part-file-table .MuiTableCell-root { border: 1px solid #dee2e6; }
+.part-file-th.MuiTableCell-root { background: #1176ca; color: #fff; font-weight: 700; }
+
+/* right cover form */
+.part-file-cover { min-height: calc(100vh - 155px); padding: 20px; color: #222; background: linear-gradient(135deg, #f8e4e6, #b65060); border: 1px solid #ad6871; border-radius: 8px; }
+.part-file-cover-head { text-align: center; margin: 8px 0 24px; }
+.part-file-cover-head h5 { font-size: 24px; font-weight: 500; margin: 0 0 8px; }
+.part-file-cover-head p { margin: 0 0 4px; }
+.part-file-cover-meta { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.part-file-filebox { border: 1px solid #ccc; background: #f8f9fa; padding: 8px; margin-bottom: 16px; }
+.part-file-label { display: block; margin-bottom: 4px; }
+.part-file-required { color: #dc3545; }
+.part-file-field { margin-bottom: 12px; }
+.part-file-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.part-file-row2.last { margin-bottom: 0; }
+@media (max-width: 768px) { .part-file-row2 { grid-template-columns: 1fr; } }
+.part-file-center { text-align: center; }
+
+.part-file-control { width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid #ced4da; border-radius: 4px; font: inherit; background: #fff; }
+.part-file-control:disabled { background: #e9ecef; }
+.part-file-input-group { display: flex; }
+.part-file-input-group .part-file-control { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.part-file-input-group .part-file-btn { border-radius: 0 4px 4px 0; white-space: nowrap; }
+
+.part-file-fieldset { min-width: 0; margin: 0 0 16px; padding: 12px; border: 1px solid #d8c5c8; background: #ffffffd9; }
+.part-file-fieldset legend { float: none; width: auto; margin: 0 auto; padding: 4px 24px; font-size: 14px; background: #f9fafd; border: 1px solid #d8c5c8; }
+
+.part-file-btn { display: inline-flex; align-items: center; padding: 6px 14px; font: inherit; color: #000; background: #ffc107; border: 1px solid #ffc107; border-radius: 4px; cursor: pointer; }
+.part-file-btn:hover:not(:disabled) { background: #e0a800; }
+.part-file-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+/* picker dialog */
+.part-file-search { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.part-file-search .part-file-control { max-width: 320px; }
