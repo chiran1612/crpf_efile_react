@@ -1,7 +1,0 @@
-.file-create-controller .form-controller-fields {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
-.file-create-controller .form-controller-fields > :nth-child(3),.file-create-controller .form-controller-fields > :nth-child(4),.file-create-controller .form-controller-fields > :nth-child(5) {min-width:0}
-.file-create-controller .form-controller-fields > :nth-child(6),.file-create-controller .form-controller-fields > :nth-child(7){grid-column:1/-1}
-.file-create-controller .form-controller-actions {position:sticky;bottom:-20px;z-index:2;background:var(--fc-bg,#fff);padding:12px 2px;border-top:1px solid var(--fc-border,#ddd)}
-.file-create-controller .form-controller-actions button[type=submit]{background:#087d58;font-weight:750}
-.fc-footer-hint{font-size:10px;color:var(--fc-muted,#8393aa)}
-@media(max-width:560px){.file-create-controller .form-controller-fields{grid-template-columns:1fr}}
