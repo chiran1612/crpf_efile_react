@@ -1,0 +1,28 @@
+.location-picker { display: grid; gap: 4px; min-width: 0; }
+.location-picker label { font-size: 12px; }
+.location-picker .location-picker-trigger {
+  justify-content: space-between;
+  text-align: left;
+  text-transform: none;
+  min-width: 0;
+  color: inherit;
+}
+.location-picker-trigger span[id] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.location-picker-menu { padding: 8px; }
+.location-picker-options { list-style: none; margin: 6px 0 0; padding: 0; max-height: 220px; overflow: auto; }
+.location-picker-options li { padding: 0 !important; }
+.location-picker-options button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.location-picker-options button:hover,
+.location-picker-options button:focus-visible,
+.location-picker-options [aria-current="true"] > button { background: #e6f0fe; color: #183354; }
+.location-picker-options li[role="status"] { padding: 8px !important; }

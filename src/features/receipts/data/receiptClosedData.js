@@ -1,0 +1,26 @@
+export const receiptClosedData = [
+  {
+    id: 1,
+    compNo: "176",
+    documentNo: "176/2026/DTE-GEN",
+    receiptNo: "R00000000000000300",
+    subject: "Administrative Matter",
+    priority: "Normal",
+    closedBy: "ANIL KUMAR",
+    closedOn: "30/09/2026 02:35:20 PM",
+    closedReason: "Action Completed",
+    remarks: "Required action completed.",
+  },
+  {
+    id: 2,
+    compNo: "175",
+    documentNo: "175/2026/DTE-GEN",
+    receiptNo: "R00000000000000299",
+    subject: "IT Support",
+    priority: "High",
+    closedBy: "HASAN ASKARI RIZVI",
+    closedOn: "29/09/2026 04:12:15 PM",
+    closedReason: "No Further Action",
+    remarks: "No further action required.",
+  },
+];

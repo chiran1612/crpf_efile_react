@@ -1,0 +1,59 @@
+.volume-file-page { padding: 12px; }
+
+/* toolbar */
+.volume-file-toolbar { display: flex; align-items: center; gap: 12px; background: #fff; padding: 10px 16px; margin-bottom: 12px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.volume-file-app-icon { background: #1d6fc4; color: #fff; border-radius: 4px; padding: 5px; display: flex; }
+.volume-file-breadcrumb { font-weight: 700; font-size: 20px; }
+.volume-file-breadcrumb .sep { color: #6c757d; margin: 0 6px; }
+.volume-file-breadcrumb .section { color: #1d6fc4; }
+
+/* layout */
+.volume-file-layout { display: grid; grid-template-columns: 7fr 5fr; gap: 12px; }
+@media (max-width: 1200px) { .volume-file-layout { grid-template-columns: 1fr; } }
+
+/* left panel */
+.volume-file-panel { background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); min-height: calc(100vh - 155px); }
+.volume-file-card-header { display: flex; align-items: center; gap: 8px; padding: 10px 16px; color: #1d6fc4; font-weight: 700; font-size: 16px; border-bottom: 1px solid #e3e8ef; }
+.volume-file-card-body { padding: 16px; }
+.volume-file-details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 768px) { .volume-file-details-grid { grid-template-columns: 1fr; } }
+.volume-file-detail-row { display: flex; margin-bottom: 16px; }
+.volume-file-detail-label { width: 42%; font-weight: 700; }
+.volume-file-detail-value { width: 58%; overflow-wrap: anywhere; }
+.volume-file-history-title { background: #eef2f9; color: #1d6fc4; font-size: 20px; font-weight: 700; padding: 10px 16px; margin: 8px 0; }
+
+/* tables (history + picker dialog; the dialog renders in a portal, so these are not nested under the page class) */
+.volume-file-table .MuiTableCell-root { border: 1px solid #dee2e6; }
+.volume-file-th.MuiTableCell-root { background: #1176ca; color: #fff; font-weight: 700; }
+
+/* right cover form */
+.volume-file-cover { min-height: calc(100vh - 155px); padding: 20px; color: #222; background: linear-gradient(135deg, #f8e4e6, #b65060); border: 1px solid #ad6871; border-radius: 8px; }
+.volume-file-cover-head { text-align: center; margin: 8px 0 24px; }
+.volume-file-cover-head h5 { font-size: 24px; font-weight: 500; margin: 0 0 8px; }
+.volume-file-cover-head p { margin: 0 0 4px; }
+.volume-file-cover-meta { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.volume-file-filebox { border: 1px solid #ccc; background: #f8f9fa; padding: 8px; margin-bottom: 16px; }
+.volume-file-label { display: block; margin-bottom: 4px; }
+.volume-file-required { color: #dc3545; }
+.volume-file-field { margin-bottom: 12px; }
+.volume-file-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.volume-file-row2.last { margin-bottom: 0; }
+@media (max-width: 768px) { .volume-file-row2 { grid-template-columns: 1fr; } }
+.volume-file-center { text-align: center; }
+
+.volume-file-control { width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid #ced4da; border-radius: 4px; font: inherit; background: #fff; }
+.volume-file-control:disabled { background: #e9ecef; }
+.volume-file-input-group { display: flex; }
+.volume-file-input-group .volume-file-control { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.volume-file-input-group .volume-file-btn { border-radius: 0 4px 4px 0; white-space: nowrap; }
+
+.volume-file-fieldset { min-width: 0; margin: 0 0 16px; padding: 12px; border: 1px solid #d8c5c8; background: #ffffffd9; }
+.volume-file-fieldset legend { float: none; width: auto; margin: 0 auto; padding: 4px 24px; font-size: 14px; background: #f9fafd; border: 1px solid #d8c5c8; }
+
+.volume-file-btn { display: inline-flex; align-items: center; padding: 6px 14px; font: inherit; color: #000; background: #ffc107; border: 1px solid #ffc107; border-radius: 4px; cursor: pointer; }
+.volume-file-btn:hover:not(:disabled) { background: #e0a800; }
+.volume-file-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+/* picker dialog */
+.volume-file-search { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.volume-file-search .volume-file-control { max-width: 320px; }

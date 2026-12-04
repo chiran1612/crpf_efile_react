@@ -1,0 +1,72 @@
+.file-send-page{--fs-blue:#086ac9;--fs-border:#dbe5f1;--fs-text:#233c59;--fs-muted:#70849b;display:flex;flex-direction:column;gap:10px;height:calc(100vh - 60px);min-height:0;min-width:0;padding:11px 13px 14px;background:#f2f6fb;color:var(--fs-text)}
+.file-send-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--fs-border);border-radius:11px;padding:10px 14px;box-shadow:0 2px 13px #123b6508}.file-send-header-title,.file-send-header-actions{display:flex;align-items:center;gap:10px}.file-send-title-icon{width:36px;height:36px;display:grid;place-items:center;background:#e8f3ff;color:var(--fs-blue);border-radius:10px}.file-send-breadcrumb{font-size:11px;font-weight:600;color:#74869a}.file-send-breadcrumb span{margin:0 5px}.file-send-breadcrumb strong{color:var(--fs-blue)}.file-send-header h1{font-size:16px;margin:1px 0;font-weight:800}.file-send-header p{font-size:11px;color:var(--fs-muted);margin:0}.file-send-header-actions{flex-wrap:wrap;justify-content:flex-end}.file-send-header-actions .MuiButton-root{text-transform:none;font-size:11px}.file-send-notice{flex:none}.file-send-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;flex:1;min-height:0}.file-send-panel{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff;border:1px solid var(--fs-border);border-radius:11px;overflow:hidden;box-shadow:0 2px 12px #123b6508}.file-send-panel-title{display:flex;align-items:center;gap:7px;min-height:43px;flex:none;padding:10px 13px;border-bottom:1px solid var(--fs-border);color:#0767c4;font-size:13px}.file-send-panel-title svg{font-size:18px}.file-send-demo-tag{margin-left:auto;background:#fff7e4;border:1px solid #f5e2ae;border-radius:5px;padding:3px 7px;font-size:10px;color:#a46e10}.file-send-tabs{display:flex;align-items:center;gap:2px;overflow-x:auto;flex:none;padding:0 11px;border-bottom:1px solid var(--fs-border);scrollbar-width:thin}.file-send-tabs button{white-space:nowrap;border:0;border-bottom:2px solid transparent;background:transparent;color:#506782;padding:12px 9px 10px;font-size:11px;font-weight:650;cursor:pointer}.file-send-tabs button.active{color:var(--fs-blue);border-bottom-color:var(--fs-blue)}.file-send-tabs button:hover{color:var(--fs-blue)}.file-send-recipient-filters{display:flex;align-items:center;gap:10px;padding:12px;flex:none}.file-send-recipient-filters .MuiOutlinedInput-root{font-size:12px;border-radius:7px}.file-send-org{flex:1;min-width:160px}.file-send-search{flex:1;min-width:140px}.file-send-recipient-table.data-table-controller{flex:0 1 auto;min-height:0;margin:0 12px 10px;overflow:hidden;border:1px solid var(--fs-border);border-radius:8px}.file-send-recipient-table .data-table-controller-toolbar{padding:5px 9px;min-height:30px;font-size:10px}.file-send-recipient-table .data-table-controller-scroll{overflow:auto;max-height:clamp(130px,27dvh,300px)}.file-send-recipient-table table{min-width:480px;width:100%;border-collapse:collapse;font-size:11px}.file-send-recipient-table thead{position:sticky;top:0;z-index:1}.file-send-recipient-table th,.file-send-document-table th{background:#1479c8;color:#fff;text-align:left;padding:8px;font-size:11px;border-right:1px solid #ffffff4a}.file-send-recipient-table th button,.file-send-document-table th button{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer}.file-send-recipient-table td,.file-send-document-table td{padding:7px 8px;border-bottom:1px solid #e9eef4;color:#354c66}.file-send-recipient-table tbody tr:nth-child(even),.file-send-document-table tbody tr:nth-child(even){background:#f6f9fd}.file-send-recipient-table tbody tr.is-selected{background:#e6f2ff}.file-send-recipient-table td strong{font-weight:650}.file-send-recipient-table .data-table-controller-footer,.file-send-document-table .data-table-controller-footer{padding:5px 9px;font-size:10px;min-height:37px}.file-send-recipient-table .data-table-controller-footer .MuiSelect-select,.file-send-document-table .data-table-controller-footer .MuiSelect-select{font-size:10px;padding-top:4px;padding-bottom:4px}.file-send-diary-heading,.file-send-section-heading{display:flex;align-items:center;gap:6px;flex:none;min-height:32px;padding:6px 12px;background:#edf2f7;border-top:1px solid #e0e8f2;color:#0b70ca;font-size:12px}.file-send-diary{position:relative;display:flex;flex:1 1 auto;min-height:0;flex-direction:column;padding:12px 12px 0;overflow:auto}.file-send-diary-form{display:flex;flex:1;flex-direction:column;min-height:0}.file-send-diary-form .form-controller-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:8px 11px}.file-send-diary-form .form-controller-fields>*{min-width:0}.file-send-diary-form .form-controller-fields .MuiOutlinedInput-root{font-size:12px}.file-send-diary-form .form-controller-fields .MuiFormHelperText-root:not(.Mui-error){display:none}.file-send-diary-form .form-controller-actions{position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-end;gap:9px;flex:none;min-height:55px;margin-top:auto;margin-left:-12px;margin-right:-12px;padding:9px 192px 9px 12px;border-top:1px solid var(--fs-border);background:#fff;box-shadow:0 -4px 10px #17406a09}.file-send-diary-form .form-controller-actions .MuiButton-root{font-size:11px;text-transform:none;white-space:nowrap}.file-send-diary-form .form-controller-actions .MuiButton-contained{background:#148b50}.file-send-dsc-wrap{position:sticky;bottom:9px;align-self:flex-end;z-index:4;height:0;transform:translateY(-45px)}.file-send-dsc-wrap .MuiButton-root{min-height:34px;text-transform:none;font-size:11px;white-space:nowrap}.file-send-section-heading{background:#ecf5ff;color:#0876ce;border-top:0;border-bottom:1px solid var(--fs-border)}.file-send-document-table.data-table-controller{flex:none;margin:10px 12px;border:1px solid var(--fs-border);border-radius:8px;overflow:hidden}.file-send-document-table .data-table-controller-scroll{overflow:auto;max-height:190px}.file-send-document-table table{width:100%;min-width:380px;border-collapse:collapse;font-size:11px}.file-send-document-table .data-table-controller-toolbar{padding:6px 10px;min-height:30px;font-size:10px}.file-send-document-link{color:#086ac9;border:0;background:none;font:inherit;cursor:pointer;text-align:left;font-weight:700}.file-send-document-link:hover{text-decoration:underline}.file-send-current-heading{margin-top:0;gap:7px}.file-send-current-heading span{margin-left:auto;color:#6a839e;font-weight:500;font-size:10px}.file-send-note-preview{flex:1;min-height:0;overflow:auto;margin:10px 12px 12px;padding:14px;background:linear-gradient(135deg,#e0f2eb,#d2ece2);border:1px solid #c5e2d6;border-radius:8px}.file-send-preview-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;padding-bottom:10px;border-bottom:1px solid #a8d2c1;font-size:11px;color:#285f50}.file-send-preview-meta span{font-size:10px}.file-send-green-note,.file-send-order-preview{margin-top:12px;padding:12px;border:1px solid #b7d9cb;border-radius:7px;background:#ffffffc9}.file-send-green-note h3,.file-send-order-preview h3{font-size:12px;margin:0 0 9px;color:#215e4b}.file-send-note-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.65;color:#344d44}.file-send-green-note .MuiChip-root{margin-top:10px}.file-send-preview-scroll{max-width:100%;overflow:auto}.file-send-order-preview table{width:100%;border-collapse:collapse;font-size:11px;min-width:420px}.file-send-order-preview th,.file-send-order-preview td{padding:9px;border:1px solid #d6e4e0;text-align:left;vertical-align:top;background:#fff}.file-send-order-preview th{font-weight:750;color:#284d43}.file-send-empty-preview{display:flex;min-height:180px;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#497568}.file-send-empty-preview p{font-size:12px;margin:8px 0 2px}.file-send-empty-preview small{font-size:10px}.file-send-no-files{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;border:1px dashed #b9d4ef;border-radius:10px;background:#fff;color:#4b698a}.file-send-no-files h2{font-size:16px}.file-send-no-files p{font-size:12px}.file-send-completed{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;background:#ecfff4;color:#12723e;font-size:11px}.file-send-completed .MuiButton-root{text-transform:none}
+@media(max-width:1150px){.file-send-layout{grid-template-columns:1fr}.file-send-page{height:auto;min-height:100%}.file-send-panel{min-height:450px}.file-send-recipient-table .data-table-controller-scroll{max-height:250px}.file-send-note-preview{min-height:300px}}@media(max-width:650px){.file-send-page{padding:7px}.file-send-header{padding:9px}.file-send-recipient-filters{flex-wrap:wrap}.file-send-org,.file-send-search{flex-basis:100%}.file-send-diary-form .form-controller-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.file-send-diary-form .form-controller-actions{padding-right:12px;padding-bottom:48px;justify-content:flex-start}.file-send-dsc-wrap{transform:translateY(-44px);align-self:flex-start}}@media(max-width:420px){.file-send-diary-form .form-controller-fields{grid-template-columns:1fr}}
+[data-theme="dark"] .file-send-page,.dark .file-send-page{--fs-border:#40556e;--fs-text:#e0eaf7;--fs-muted:#b2c0d0;background:#172536}[data-theme="dark"] .file-send-panel,[data-theme="dark"] .file-send-header,[data-theme="dark"] .file-send-diary-form .form-controller-actions,.dark .file-send-panel,.dark .file-send-header,.dark .file-send-diary-form .form-controller-actions{background:#213247}[data-theme="dark"] .file-send-note-preview,.dark .file-send-note-preview{background:#203c38;border-color:#3a695b}[data-theme="dark"] .file-send-green-note,[data-theme="dark"] .file-send-order-preview,.dark .file-send-green-note,.dark .file-send-order-preview{background:#29463f;border-color:#456f61}[data-theme="dark"] .file-send-note-text,.dark .file-send-note-text{color:#e1efe9}
+
+/* ==========================================================
+   Send footer: Reset / Send / Send with DSC sign alignment
+   Keep existing FormController actions and DSC functionality.
+   ========================================================== */
+.file-send-diary-form .form-controller-actions {
+  box-sizing: border-box;
+  height: 56px;
+  min-height: 56px;
+  padding: 10px 192px 10px 12px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.file-send-diary-form .form-controller-actions .MuiButton-root,
+.file-send-dsc-wrap .MuiButton-root {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: 6px;
+  text-transform: none;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.file-send-diary-form .form-controller-actions .MuiButton-root svg,
+.file-send-dsc-wrap .MuiButton-root svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Footer is exactly 56px tall. Raise DSC by 46px so its top
+   matches the other buttons' 10px top padding. */
+.file-send-dsc-wrap {
+  box-sizing: border-box;
+  height: 0;
+  bottom: 10px;
+  transform: translateY(-46px);
+}
+
+.file-send-dsc-wrap .MuiButton-root:disabled {
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  /* Existing mobile layout keeps DSC on its own line. */
+  .file-send-diary-form .form-controller-actions {
+    height: auto;
+    min-height: 94px;
+    padding: 10px 12px 48px;
+    justify-content: flex-start;
+  }
+  .file-send-dsc-wrap {
+    bottom: 10px;
+    transform: translateY(-46px);
+    align-self: flex-start;
+  }
+}
